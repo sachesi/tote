@@ -68,7 +68,6 @@
     <string name="action_copy_to_other_pane">Copy to other panel</string>
     <string name="action_move_to_other_pane">Move to other panel</string>
     <string name="action_extract_to_other_pane">Extract to other panel</string>
-    <string name="pane_label">Panel %1$d</string>
     <string name="action_paste_here">Paste here (%1$d)</string>
     <string name="action_cancel_clipboard">Clear clipboard</string>
     <string name="action_rename">Rename</string>

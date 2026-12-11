@@ -70,7 +70,6 @@
     <string name="action_copy_to_other_pane">Копировать в другую панель</string>
     <string name="action_move_to_other_pane">Переместить в другую панель</string>
     <string name="action_extract_to_other_pane">Извлечь в другую панель</string>
-    <string name="pane_label">Панель %1$d</string>
     <string name="action_paste_here">Вставить сюда (%1$d)</string>
     <string name="action_cancel_clipboard">Очистить буфер</string>
     <string name="action_rename">Переименовать</string>

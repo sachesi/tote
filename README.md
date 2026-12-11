@@ -4,6 +4,8 @@ Tote (`dev.tote.files`) is a strictly offline Android file manager and system do
 picker written in Kotlin and Jetpack Compose for phones, tablets, and Android TV. It
 declares no `INTERNET` permission, no analytics, and no background services.
 
+![Tote file browser](docs/screenshot.png)
+
 ## What it does
 
 - Browse internal shared storage, SD cards, and USB OTG drives with live mount detection,
@@ -15,6 +17,9 @@ declares no `INTERNET` permission, no analytics, and no background services.
 - Adapt automatically between a Material 3 touch interface (drawer on phones, permanent
   side panel on tablets) and a 10-foot D-pad Android TV interface with a scrollable
   sidebar, long-press OK/Menu action side-sheet, and predictable focus restoration.
+- Switch on two-panel view in Settings (swipeable single-panel pager in phone portrait,
+  side-by-side panels on landscape, tablets, and Android TV) with direct Copy, Move, and
+  ZIP Extract actions to the opposite panel.
 - Run batch copy, move, rename, delete, and folder creation off the main thread with
   live progress, cancellation, conflict resolution (Overwrite, Skip, Keep Both), and
   symlink-safe recursion.

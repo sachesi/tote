@@ -697,24 +697,18 @@ private fun TouchPaneSwitcherStrip(
                     .clickable { onSelectPane(idx) }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.pane_label, idx + 1),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = folderLabel,
+                    style = MaterialTheme.typography.labelLarge,
                     color = if (isActive) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                )
-                Text(
-                    text = folderLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -755,7 +749,7 @@ private fun TouchSinglePaneView(
         ),
     ) {
         if (showPaneHeader) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
@@ -767,21 +761,15 @@ private fun TouchSinglePaneView(
                     )
                     .clickable { viewModel.setActivePane(paneIndex) }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.pane_label, paneIndex + 1),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = resolvePaneShortLabel(pane, state),
+                    style = MaterialTheme.typography.labelLarge,
                     color = if (isActive) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                )
-                Text(
-                    text = resolvePaneShortLabel(pane, state),
-                    style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

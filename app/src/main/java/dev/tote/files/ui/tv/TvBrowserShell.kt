@@ -292,25 +292,12 @@ private fun TvDualPaneColumn(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = stringResource(R.string.pane_label, paneIndex + 1),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (isActive) ToteColors.Accent else ToteColors.TextMuted,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-            TvBreadcrumbRow(
-                paneIndex = paneIndex,
-                pane = pane,
-                state = state,
-                viewModel = viewModel,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        TvBreadcrumbRow(
+            paneIndex = paneIndex,
+            pane = pane,
+            state = state,
+            viewModel = viewModel,
+        )
 
         Box(
             modifier = Modifier

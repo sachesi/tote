@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- ToteFileProvider enforces canonical root containment and rejects app-private dirs. -->
+    <root-path
+        name="storage_root"
+        path="storage/" />
+    <external-path
+        name="external_primary"
+        path="." />
+</paths>

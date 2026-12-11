@@ -1,0 +1,590 @@
+package dev.tote.files.ui.touch
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.tote.files.R
+import dev.tote.files.data.ThumbnailCache
+import dev.tote.files.domain.ByteSizeFormatter
+import dev.tote.files.model.Bookmark
+import dev.tote.files.model.BreadcrumbSegment
+import dev.tote.files.model.FileItem
+import dev.tote.files.model.QuickRootInfo
+import dev.tote.files.model.StorageVolumeInfo
+import dev.tote.files.model.ZipEntryItem
+import dev.tote.files.ui.components.FileThumbnail
+import dev.tote.files.ui.theme.formatEpochTimestamp
+import dev.tote.files.ui.theme.resolveQuickRootIcon
+import dev.tote.files.ui.theme.resolveQuickRootLabel
+import dev.tote.files.ui.theme.resolveVolumeIcon
+import dev.tote.files.ui.theme.resolveVolumeLabel
+
+private val ItemShape = RoundedCornerShape(12.dp)
+
+@Composable
+fun TouchNavigationSidebarContent(
+    volumes: List<StorageVolumeInfo>,
+    quickRoots: List<QuickRootInfo>,
+    bookmarks: List<Bookmark>,
+    currentPath: String,
+    isPickerMode: Boolean,
+    onSelectPath: (String) -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        SidebarSectionTitle(stringResource(R.string.section_storage))
+        for (volume in volumes) {
+            VolumeDrawerItem(
+                volume = volume,
+                selected = currentPath == volume.rootPath,
+                onClick = { onSelectPath(volume.rootPath) },
+            )
+        }
+
+        if (quickRoots.isNotEmpty()) {
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+            SidebarSectionTitle(stringResource(R.string.section_quick_roots))
+            for (root in quickRoots) {
+                NavigationDrawerItem(
+                    label = { Text(text = resolveQuickRootLabel(root.kind), maxLines = 1) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(resolveQuickRootIcon(root.kind)),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    selected = currentPath == root.path,
+                    onClick = { onSelectPath(root.path) },
+                )
+            }
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+        SidebarSectionTitle(stringResource(R.string.section_bookmarks))
+        if (bookmarks.isEmpty()) {
+            Text(
+                text = stringResource(R.string.bookmarks_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+            )
+        } else {
+            for (bookmark in bookmarks) {
+                NavigationDrawerItem(
+                    label = {
+                        Text(
+                            text = bookmark.label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bookmark),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    selected = currentPath == bookmark.path,
+                    onClick = { onSelectPath(bookmark.path) },
+                )
+            }
+        }
+
+        if (!isPickerMode) {
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+            NavigationDrawerItem(
+                label = { Text(text = stringResource(R.string.action_settings)) },
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                selected = false,
+                onClick = onOpenSettings,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SidebarSectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun VolumeDrawerItem(
+    volume: StorageVolumeInfo,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val bg = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ItemShape)
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                painter = painterResource(resolveVolumeIcon(volume.kind)),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = resolveVolumeLabel(volume),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (volume.isReadOnly) {
+                Text(
+                    text = stringResource(R.string.storage_read_only),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (volume.totalBytes > 0L) {
+            LinearProgressIndicator(
+                progress = { volume.usedFraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp)),
+            )
+            Text(
+                text = stringResource(
+                    R.string.storage_capacity_summary,
+                    ByteSizeFormatter.formatBytes(volume.freeBytes),
+                    ByteSizeFormatter.formatBytes(volume.totalBytes),
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+fun TouchBreadcrumbBar(
+    segments: List<BreadcrumbSegment>,
+    onSegmentClick: (BreadcrumbSegment) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (segments.isEmpty()) return
+    val listState = rememberLazyListState()
+    LaunchedEffect(segments.size) {
+        listState.animateScrollToItem(segments.lastIndex)
+    }
+
+    LazyRow(
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        itemsIndexed(segments, key = { idx, seg -> "${seg.isVirtualZip}:${seg.path}:$idx" }) { index, segment ->
+            val isLast = index == segments.lastIndex
+            TextButton(
+                onClick = { onSegmentClick(segment) },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = segment.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isLast) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                )
+            }
+            if (!isLast) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun TouchFileListRow(
+    item: FileItem,
+    selected: Boolean,
+    showOverflow: Boolean,
+    thumbnailCache: ThumbnailCache,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onMoreClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val bg = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+    } else {
+        MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(ItemShape)
+            .background(bg)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box {
+            FileThumbnail(item = item, thumbnailCache = thumbnailCache, size = 44.dp)
+            if (selected) {
+                SelectionCheckBadge(modifier = Modifier.align(Alignment.BottomEnd))
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle = buildString {
+                if (item.isDirectory) {
+                    append(stringResource(R.string.folder_item_label))
+                } else {
+                    append(ByteSizeFormatter.formatBytes(item.sizeBytes))
+                }
+                if (item.isSymlink) {
+                    append(" · ")
+                    append(stringResource(R.string.symlink_label))
+                }
+                if (item.lastModifiedEpochMs > 0L) {
+                    append(" · ")
+                    append(formatEpochTimestamp(item.lastModifiedEpochMs))
+                }
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (showOverflow) {
+            IconButton(onClick = onMoreClick) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.action_more),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun TouchFileGridCard(
+    item: FileItem,
+    selected: Boolean,
+    thumbnailCache: ThumbnailCache,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(ItemShape)
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+            )
+            .border(1.dp, borderColor, ItemShape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box {
+            FileThumbnail(item = item, thumbnailCache = thumbnailCache, size = 76.dp, cornerRadius = 12.dp)
+            if (selected) {
+                SelectionCheckBadge(modifier = Modifier.align(Alignment.TopEnd))
+            }
+        }
+        Text(
+            text = item.name,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+fun TouchZipEntryRow(
+    entry: ZipEntryItem,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(ItemShape)
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                } else {
+                    MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+                },
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            painter = painterResource(if (entry.isDirectory) R.drawable.ic_folder else R.drawable.ic_archive),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(28.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (entry.isDirectory) {
+                    stringResource(R.string.folder_item_label)
+                } else {
+                    ByteSizeFormatter.formatBytes(entry.uncompressedSize)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (selected) {
+            SelectionCheckBadge()
+        }
+    }
+}
+
+@Composable
+private fun SelectionCheckBadge(modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.size(20.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TouchFileActionSheet(
+    item: FileItem,
+    isBookmarked: Boolean,
+    canTransferToOtherPane: Boolean,
+    onOpen: () -> Unit,
+    onOpenWith: () -> Unit,
+    onInstallApk: () -> Unit,
+    onExtractHere: () -> Unit,
+    onExtractToOtherPane: () -> Unit,
+    onShare: () -> Unit,
+    onCopy: () -> Unit,
+    onMove: () -> Unit,
+    onCopyToOtherPane: () -> Unit,
+    onMoveToOtherPane: () -> Unit,
+    onRename: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    onCompress: () -> Unit,
+    onProperties: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 24.dp),
+        ) {
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+            HorizontalDivider(modifier = Modifier.padding(bottom = 6.dp))
+
+            SheetRow(R.drawable.ic_open_with, stringResource(R.string.action_open), onOpen)
+            if (!item.isDirectory) {
+                SheetRow(R.drawable.ic_open_with, stringResource(R.string.action_open_with), onOpenWith)
+            }
+            if (item.isApk) {
+                SheetRow(R.drawable.ic_install, stringResource(R.string.action_install_apk), onInstallApk)
+            }
+            if (item.isZipArchive) {
+                SheetRow(R.drawable.ic_extract, stringResource(R.string.action_extract_here), onExtractHere)
+                if (canTransferToOtherPane) {
+                    SheetRow(
+                        R.drawable.ic_extract,
+                        stringResource(R.string.action_extract_to_other_pane),
+                        onExtractToOtherPane,
+                    )
+                }
+            }
+            if (canTransferToOtherPane) {
+                SheetRow(R.drawable.ic_copy, stringResource(R.string.action_copy_to_other_pane), onCopyToOtherPane)
+                SheetRow(R.drawable.ic_move, stringResource(R.string.action_move_to_other_pane), onMoveToOtherPane)
+            }
+            if (!item.isDirectory) {
+                SheetRow(R.drawable.ic_share, stringResource(R.string.action_share), onShare)
+            }
+            SheetRow(R.drawable.ic_copy, stringResource(R.string.action_copy), onCopy)
+            SheetRow(R.drawable.ic_move, stringResource(R.string.action_move), onMove)
+            SheetRow(R.drawable.ic_edit, stringResource(R.string.action_rename), onRename)
+            if (item.isDirectory) {
+                SheetRow(
+                    iconRes = if (isBookmarked) R.drawable.ic_bookmark else R.drawable.ic_bookmark_outline,
+                    label = stringResource(
+                        if (isBookmarked) R.string.action_unpin_folder else R.string.action_pin_folder,
+                    ),
+                    onClick = onToggleBookmark,
+                )
+            }
+            SheetRow(R.drawable.ic_compress, stringResource(R.string.action_compress), onCompress)
+            SheetRow(R.drawable.ic_info, stringResource(R.string.action_properties), onProperties)
+            SheetRow(
+                iconRes = R.drawable.ic_delete,
+                label = stringResource(R.string.action_delete),
+                onClick = onDelete,
+                destructive = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SheetRow(
+    @DrawableRes iconRes: Int,
+    label: String,
+    onClick: () -> Unit,
+    destructive: Boolean = false,
+) {
+    val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = tint,
+        )
+    }
+}

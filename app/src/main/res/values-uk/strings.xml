@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tote</string>
+    <string name="picker_activity_label">Вибір файлів Tote</string>
+
+    <!-- Onboarding and permissions -->
+    <string name="permission_title">Доступ до локального сховища</string>
+    <string name="permission_body">Tote потребує доступу до сховища для перегляду внутрішньої пам\'яті, SD-карт і USB-накопичувачів, а також роботи як системний вибір файлів.</string>
+    <string name="permission_grant">Надати доступ</string>
+    <string name="permission_open_settings">Відкрити налаштування додатка</string>
+
+    <!-- Navigation and storage roots -->
+    <string name="nav_menu">Меню навігації</string>
+    <string name="nav_back">Назад</string>
+    <string name="section_storage">Сховище</string>
+    <string name="section_quick_roots">Швидкий доступ</string>
+    <string name="section_bookmarks">Закладки</string>
+    <string name="root_internal_storage">Внутрішнє сховище</string>
+    <string name="root_sd_card">SD-карта</string>
+    <string name="root_usb_storage">USB-накопичувач</string>
+    <string name="root_downloads">Завантаження</string>
+    <string name="root_movies">Відео</string>
+    <string name="root_pictures">Зображення</string>
+    <string name="root_documents">Документи</string>
+    <string name="storage_capacity_summary">Вільно %1$s із %2$s</string>
+    <string name="storage_read_only">Лише читання</string>
+    <string name="bookmarks_empty">Немає закріплених тек</string>
+
+    <!-- Toolbar and browser controls -->
+    <string name="action_search">Пошук</string>
+    <string name="search_hint">Пошук у поточній теці</string>
+    <string name="search_clear">Очистити пошук</string>
+    <string name="search_results_header">Результати пошуку (%1$d)</string>
+    <string name="search_empty">Нічого не знайдено</string>
+    <string name="action_sort">Сортування</string>
+    <string name="action_view_grid">Сітка</string>
+    <string name="action_view_list">Список</string>
+    <string name="action_new_folder">Нова тека</string>
+    <string name="action_select">Вибір кількох</string>
+    <string name="action_select_all">Вибрати все</string>
+    <string name="action_clear_selection">Зняти вибір</string>
+    <string name="action_refresh">Оновити</string>
+    <string name="action_more">Інші дії</string>
+    <string name="action_settings">Налаштування</string>
+    <string name="action_show_hidden">Показати приховані файли</string>
+    <string name="action_hide_hidden">Сховати приховані файли</string>
+    <string name="action_pin_folder">Закріпити теку</string>
+    <string name="action_unpin_folder">Відкріпити теку</string>
+    <plurals name="selected_count">
+        <item quantity="one">Вибрано %1$d</item>
+        <item quantity="few">Вибрано %1$d</item>
+        <item quantity="many">Вибрано %1$d</item>
+        <item quantity="other">Вибрано %1$d</item>
+    </plurals>
+
+    <!-- File list states -->
+    <string name="folder_empty">Ця тека порожня</string>
+    <string name="zip_empty">Цей архів порожній</string>
+    <string name="zip_readonly_banner">Перегляд ZIP-архіву (лише читання)</string>
+    <string name="folder_item_label">Тека</string>
+    <string name="symlink_label">Символьне посилання</string>
+
+    <!-- File actions -->
+    <string name="action_open">Відкрити</string>
+    <string name="action_open_with">Відкрити за допомогою</string>
+    <string name="action_install_apk">Встановити APK</string>
+    <string name="action_share">Поділитися</string>
+    <string name="action_copy">Копіювати</string>
+    <string name="action_move">Перемістити</string>
+    <string name="action_copy_to_other_pane">Копіювати в іншу панель</string>
+    <string name="action_move_to_other_pane">Перемістити в іншу панель</string>
+    <string name="action_extract_to_other_pane">Розпакувати в іншу панель</string>
+    <string name="pane_label">Панель %1$d</string>
+    <string name="action_paste_here">Вставити сюди (%1$d)</string>
+    <string name="action_cancel_clipboard">Очистити буфер</string>
+    <string name="action_rename">Перейменувати</string>
+    <string name="action_compress">Стиснути в ZIP</string>
+    <string name="action_extract_here">Розпакувати сюди</string>
+    <string name="action_extract_all">Розпакувати все сюди</string>
+    <string name="action_properties">Властивості</string>
+    <string name="action_delete">Видалити</string>
+    <string name="action_cancel">Скасувати</string>
+    <string name="action_confirm">Підтвердити</string>
+    <string name="action_close">Закрити</string>
+    <string name="action_save">Зберегти</string>
+    <string name="action_create">Створити</string>
+
+    <!-- Picker mode -->
+    <string name="picker_title_open">Виберіть файл</string>
+    <string name="picker_title_open_multiple">Виберіть файли</string>
+    <string name="picker_title_create">Зберегти файл</string>
+    <string name="picker_title_tree">Виберіть теку</string>
+    <string name="picker_confirm_files">Вибрати (%1$d)</string>
+    <string name="picker_confirm_folder">Використати цю теку</string>
+    <string name="picker_filename_hint">Назва файлу</string>
+    <string name="picker_filter_badge">Фільтр: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_new_folder_title">Нова тека</string>
+    <string name="dialog_new_folder_hint">Назва теки</string>
+    <string name="dialog_rename_title">Перейменувати</string>
+    <string name="dialog_rename_hint">Назва</string>
+    <string name="dialog_compress_title">Створити ZIP-архів</string>
+    <string name="dialog_compress_hint">Назва архіву (.zip)</string>
+    <plurals name="dialog_delete_title">
+        <item quantity="one">Видалити %1$d елемент?</item>
+        <item quantity="few">Видалити %1$d елементи?</item>
+        <item quantity="many">Видалити %1$d елементів?</item>
+        <item quantity="other">Видалити %1$d елементів?</item>
+    </plurals>
+    <string name="dialog_delete_message">Загальний розмір: %1$s. Цю дію неможливо скасувати.</string>
+    <string name="dialog_conflict_title">Файл уже існує</string>
+    <string name="dialog_conflict_message">Файл із назвою «%1$s» уже існує в цій теці.</string>
+    <string name="dialog_conflict_overwrite">Замінити</string>
+    <string name="dialog_conflict_skip">Пропустити</string>
+    <string name="dialog_conflict_keep_both">Зберегти обидва</string>
+    <string name="dialog_conflict_apply_all">Застосувати до всіх наступних конфліктів</string>
+
+    <!-- Progress -->
+    <string name="progress_copying">Копіювання файлів</string>
+    <string name="progress_moving">Переміщення файлів</string>
+    <string name="progress_deleting">Видалення файлів</string>
+    <string name="progress_compressing">Створення ZIP-архіву</string>
+    <string name="progress_extracting">Розпакування ZIP-архіву</string>
+    <string name="progress_items_summary">%1$d з %2$d</string>
+
+    <!-- Properties -->
+    <string name="properties_title">Властивості</string>
+    <string name="properties_name">Назва</string>
+    <string name="properties_path">Шлях</string>
+    <string name="properties_type">Тип</string>
+    <string name="properties_size">Розмір</string>
+    <string name="properties_modified">Змінено</string>
+    <string name="properties_access">Доступ</string>
+    <string name="properties_access_rw">Читання та запис</string>
+    <string name="properties_access_ro">Лише читання</string>
+    <string name="properties_calculating">Обчислення…</string>
+    <plurals name="properties_folder_size_summary">
+        <item quantity="one">%1$s (%2$d елемент)</item>
+        <item quantity="few">%1$s (%2$d елементи)</item>
+        <item quantity="many">%1$s (%2$d елементів)</item>
+        <item quantity="other">%1$s (%2$d елементів)</item>
+    </plurals>
+    <string name="properties_sha256">SHA-256</string>
+    <string name="properties_compute_sha256">Обчислити SHA-256</string>
+    <string name="properties_copy_sha256">Копіювати контрольну суму</string>
+
+    <!-- Sort -->
+    <string name="sort_title">Сортування та вигляд</string>
+    <string name="sort_by_name">Назва</string>
+    <string name="sort_by_date">Дата зміни</string>
+    <string name="sort_by_size">Розмір</string>
+    <string name="sort_by_type">Тип</string>
+    <string name="sort_ascending">За зростанням</string>
+    <string name="sort_descending">За спаданням</string>
+    <string name="sort_folders_first">Спочатку теки</string>
+
+    <!-- Settings and About -->
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_section_appearance">Зовнішній вигляд</string>
+    <string name="settings_section_browsing">Перегляд</string>
+    <string name="settings_section_storage">Кеш</string>
+    <string name="settings_section_about">Про додаток</string>
+    <string name="settings_theme_label">Тема</string>
+    <string name="settings_theme_dark">Темна</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_system">Системна</string>
+    <string name="settings_dynamic_color">Динамічні кольори</string>
+    <string name="settings_dynamic_color_desc">Підлаштовувати акценти під шпалери системи</string>
+    <string name="settings_show_hidden">Показувати приховані файли та теки</string>
+    <string name="settings_folders_first">Показувати теки перед файлами</string>
+    <string name="settings_dual_pane">Двопанельний режим</string>
+    <string name="settings_dual_pane_desc">Дві незалежні теки зі швидким копіюванням і переміщенням між панелями</string>
+    <string name="settings_clear_cache">Очистити кеш мініатюр</string>
+    <string name="settings_clear_cache_desc">Видалити збережені мініатюри зображень, відео та APK</string>
+    <string name="about_subtitle">Файловий менеджер і системний вибір файлів</string>
+    <string name="about_version_label">Версія</string>
+    <string name="about_license_label">Ліцензія</string>
+    <string name="about_license_value">GPL-3.0-or-later</string>
+    <string name="about_source_label">Код</string>
+    <string name="about_source_value">github.com/sachesi/tote</string>
+
+    <!-- Status and error messages -->
+    <string name="status_folder_created">Теку створено</string>
+    <string name="status_renamed">Перейменовано</string>
+    <string name="status_deleted">Видалено</string>
+    <string name="status_copied">Копіювання завершено</string>
+    <string name="status_moved">Переміщення завершено</string>
+    <string name="status_compressed">Архів створено</string>
+    <string name="status_extracted">Архів розпаковано</string>
+    <string name="status_operation_canceled">Операцію скасовано</string>
+    <string name="status_cache_cleared">Кеш мініатюр очищено</string>
+    <string name="status_bookmark_added">Теку закріплено</string>
+    <string name="status_bookmark_removed">Закладку видалено</string>
+    <string name="status_checksum_copied">SHA-256 скопійовано</string>
+    <string name="error_invalid_name">Неприпустима назва. Уникайте роздільників шляху, керуючих символів і зарезервованих імен.</string>
+    <string name="error_already_exists">Елемент із такою назвою вже існує.</string>
+    <string name="error_read_directory">Не вдалося прочитати цю теку.</string>
+    <string name="error_operation_failed">Помилка файлової операції.</string>
+    <string name="error_read_only">Цільове сховище доступне лише для читання.</string>
+    <string name="error_self_destination">Не можна копіювати або переміщувати теку в саму себе.</string>
+    <string name="error_zip_unsafe">Архів заблоковано перевіркою безпеки шляхів або розміру.</string>
+    <string name="error_zip_corrupt">Не вдалося прочитати ZIP-архів.</string>
+    <string name="error_no_app_to_open">Немає встановленого додатка для відкриття цього файлу.</string>
+    <string name="error_apk_install_permission">Дозвольте встановлення з невідомих джерел для Tote, а потім знову натисніть «Встановити APK».</string>
+    <string name="error_apk_install_failed">Не вдалося запустити встановлювач пакетів.</string>
+    <string name="error_picker_failed">Не вдалося завершити вибір файлів.</string>
+</resources>

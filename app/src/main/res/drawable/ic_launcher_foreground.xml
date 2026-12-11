@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Back folder shell -->
+    <path android:pathData="M28,39C28,35.69 30.69,33 34,33H48.5L53,38H74C77.31,38 80,40.69 80,44V69C80,72.31 77.31,75 74,75H34C30.69,75 28,72.31 28,69Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="80"
+                android:endY="75"
+                android:startX="28"
+                android:startY="33"
+                android:type="linear">
+                <item android:color="#FF479AE0" android:offset="0.0" />
+                <item android:color="#FF2868A8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Front folder pocket -->
+    <path android:pathData="M28,46C28,43.79 29.79,42 32,42H76C78.21,42 80,43.79 80,46V69C80,72.31 77.31,75 74,75H34C30.69,75 28,72.31 28,69Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="74"
+                android:endY="75"
+                android:startX="30"
+                android:startY="42"
+                android:type="linear">
+                <item android:color="#FFA6DEFF" android:offset="0.0" />
+                <item android:color="#FF68BCFA" android:offset="0.55" />
+                <item android:color="#FF4A9BE0" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Specular clasp bar -->
+    <path
+        android:fillColor="#EBF7FF"
+        android:pathData="M45,52.5C45,51.12 46.12,50 47.5,50H60.5C61.88,50 63,51.12 63,52.5C63,53.88 61.88,55 60.5,55H47.5C46.12,55 45,53.88 45,52.5Z" />
+</vector>

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tote</string>
+    <string name="picker_activity_label">Tote File Picker</string>
+
+    <!-- Onboarding and permissions -->
+    <string name="permission_title">Local storage access</string>
+    <string name="permission_body">Tote needs storage access to browse internal storage, SD cards, and USB drives, and to act as a system file picker.</string>
+    <string name="permission_grant">Grant access</string>
+    <string name="permission_open_settings">Open app settings</string>
+
+    <!-- Navigation and storage roots -->
+    <string name="nav_menu">Navigation menu</string>
+    <string name="nav_back">Back</string>
+    <string name="section_storage">Storage</string>
+    <string name="section_quick_roots">Quick access</string>
+    <string name="section_bookmarks">Bookmarks</string>
+    <string name="root_internal_storage">Internal Storage</string>
+    <string name="root_sd_card">SD Card</string>
+    <string name="root_usb_storage">USB Storage</string>
+    <string name="root_downloads">Downloads</string>
+    <string name="root_movies">Movies</string>
+    <string name="root_pictures">Pictures</string>
+    <string name="root_documents">Documents</string>
+    <string name="storage_capacity_summary">%1$s free of %2$s</string>
+    <string name="storage_read_only">Read-only</string>
+    <string name="bookmarks_empty">No pinned folders</string>
+
+    <!-- Toolbar and browser controls -->
+    <string name="action_search">Search</string>
+    <string name="search_hint">Search in current folder</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_results_header">Search results (%1$d)</string>
+    <string name="search_empty">No matching files found</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_view_grid">Grid view</string>
+    <string name="action_view_list">List view</string>
+    <string name="action_new_folder">New folder</string>
+    <string name="action_select">Multi-select</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_clear_selection">Clear selection</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_more">More options</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_show_hidden">Show hidden files</string>
+    <string name="action_hide_hidden">Hide hidden files</string>
+    <string name="action_pin_folder">Pin folder</string>
+    <string name="action_unpin_folder">Unpin folder</string>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+
+    <!-- File list states -->
+    <string name="folder_empty">This folder is empty</string>
+    <string name="zip_empty">This archive is empty</string>
+    <string name="zip_readonly_banner">Browsing ZIP archive (read-only)</string>
+    <string name="folder_item_label">Folder</string>
+    <string name="symlink_label">Symlink</string>
+
+    <!-- File actions -->
+    <string name="action_open">Open</string>
+    <string name="action_open_with">Open with</string>
+    <string name="action_install_apk">Install APK</string>
+    <string name="action_share">Share</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_move">Move</string>
+    <string name="action_copy_to_other_pane">Copy to other panel</string>
+    <string name="action_move_to_other_pane">Move to other panel</string>
+    <string name="action_extract_to_other_pane">Extract to other panel</string>
+    <string name="pane_label">Panel %1$d</string>
+    <string name="action_paste_here">Paste here (%1$d)</string>
+    <string name="action_cancel_clipboard">Clear clipboard</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_compress">Compress to ZIP</string>
+    <string name="action_extract_here">Extract here</string>
+    <string name="action_extract_all">Extract all here</string>
+    <string name="action_properties">Properties</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_create">Create</string>
+
+    <!-- Picker mode -->
+    <string name="picker_title_open">Select a file</string>
+    <string name="picker_title_open_multiple">Select files</string>
+    <string name="picker_title_create">Save file</string>
+    <string name="picker_title_tree">Select a folder</string>
+    <string name="picker_confirm_files">Select (%1$d)</string>
+    <string name="picker_confirm_folder">Use this folder</string>
+    <string name="picker_filename_hint">File name</string>
+    <string name="picker_filter_badge">Filter: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_new_folder_title">New folder</string>
+    <string name="dialog_new_folder_hint">Folder name</string>
+    <string name="dialog_rename_title">Rename</string>
+    <string name="dialog_rename_hint">Name</string>
+    <string name="dialog_compress_title">Create ZIP archive</string>
+    <string name="dialog_compress_hint">Archive name (.zip)</string>
+    <plurals name="dialog_delete_title">
+        <item quantity="one">Delete %1$d item?</item>
+        <item quantity="other">Delete %1$d items?</item>
+    </plurals>
+    <string name="dialog_delete_message">Total size: %1$s. This action cannot be undone.</string>
+    <string name="dialog_conflict_title">File already exists</string>
+    <string name="dialog_conflict_message">A file named "%1$s" already exists in this folder.</string>
+    <string name="dialog_conflict_overwrite">Overwrite</string>
+    <string name="dialog_conflict_skip">Skip</string>
+    <string name="dialog_conflict_keep_both">Keep both</string>
+    <string name="dialog_conflict_apply_all">Apply to all remaining conflicts</string>
+
+    <!-- Progress -->
+    <string name="progress_copying">Copying files</string>
+    <string name="progress_moving">Moving files</string>
+    <string name="progress_deleting">Deleting files</string>
+    <string name="progress_compressing">Creating ZIP archive</string>
+    <string name="progress_extracting">Extracting ZIP archive</string>
+    <string name="progress_items_summary">%1$d of %2$d</string>
+
+    <!-- Properties -->
+    <string name="properties_title">Properties</string>
+    <string name="properties_name">Name</string>
+    <string name="properties_path">Path</string>
+    <string name="properties_type">Type</string>
+    <string name="properties_size">Size</string>
+    <string name="properties_modified">Modified</string>
+    <string name="properties_access">Access</string>
+    <string name="properties_access_rw">Read and write</string>
+    <string name="properties_access_ro">Read-only</string>
+    <string name="properties_calculating">Calculating…</string>
+    <plurals name="properties_folder_size_summary">
+        <item quantity="one">%1$s (%2$d item)</item>
+        <item quantity="other">%1$s (%2$d items)</item>
+    </plurals>
+    <string name="properties_sha256">SHA-256</string>
+    <string name="properties_compute_sha256">Calculate SHA-256</string>
+    <string name="properties_copy_sha256">Copy checksum</string>
+
+    <!-- Sort -->
+    <string name="sort_title">Sort and view</string>
+    <string name="sort_by_name">Name</string>
+    <string name="sort_by_date">Date modified</string>
+    <string name="sort_by_size">Size</string>
+    <string name="sort_by_type">Type</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
+    <string name="sort_folders_first">Folders first</string>
+
+    <!-- Settings and About -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_browsing">Browsing</string>
+    <string name="settings_section_storage">Cache</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_desc">Adapt accent colors to system wallpaper</string>
+    <string name="settings_show_hidden">Show dotfiles and hidden items</string>
+    <string name="settings_folders_first">List folders before files</string>
+    <string name="settings_dual_pane">Two-panel view</string>
+    <string name="settings_dual_pane_desc">Browse two independent folders and copy or move directly between panels</string>
+    <string name="settings_clear_cache">Clear thumbnail cache</string>
+    <string name="settings_clear_cache_desc">Remove cached image, video, and APK thumbnails</string>
+    <string name="about_subtitle">File manager and document picker</string>
+    <string name="about_version_label">Version</string>
+    <string name="about_license_label">License</string>
+    <string name="about_license_value">GPL-3.0-or-later</string>
+    <string name="about_source_label">Source</string>
+    <string name="about_source_value">github.com/sachesi/tote</string>
+
+    <!-- Status and error messages -->
+    <string name="status_folder_created">Folder created</string>
+    <string name="status_renamed">Renamed</string>
+    <string name="status_deleted">Deleted</string>
+    <string name="status_copied">Copy complete</string>
+    <string name="status_moved">Move complete</string>
+    <string name="status_compressed">Archive created</string>
+    <string name="status_extracted">Archive extracted</string>
+    <string name="status_operation_canceled">Operation canceled</string>
+    <string name="status_cache_cleared">Thumbnail cache cleared</string>
+    <string name="status_bookmark_added">Folder pinned</string>
+    <string name="status_bookmark_removed">Bookmark removed</string>
+    <string name="status_checksum_copied">SHA-256 copied</string>
+    <string name="error_invalid_name">Invalid name. Avoid path separators, control characters, or reserved names.</string>
+    <string name="error_already_exists">An item with that name already exists.</string>
+    <string name="error_read_directory">Unable to read this folder.</string>
+    <string name="error_operation_failed">File operation failed.</string>
+    <string name="error_read_only">Destination storage is read-only.</string>
+    <string name="error_self_destination">Cannot copy or move a folder into itself.</string>
+    <string name="error_zip_unsafe">Archive blocked by path or size safety checks.</string>
+    <string name="error_zip_corrupt">Unable to read ZIP archive.</string>
+    <string name="error_no_app_to_open">No installed app can open this file.</string>
+    <string name="error_apk_install_permission">Allow installing unknown apps for Tote, then tap Install APK again.</string>
+    <string name="error_apk_install_failed">Unable to start the package installer.</string>
+    <string name="error_picker_failed">Unable to complete file selection.</string>
+</resources>

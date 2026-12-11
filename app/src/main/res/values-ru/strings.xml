@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tote</string>
+    <string name="picker_activity_label">Выбор файлов Tote</string>
+
+    <!-- Onboarding and permissions -->
+    <string name="permission_title">Доступ к локальному хранилищу</string>
+    <string name="permission_body">Tote запрашивает доступ к хранилищу для просмотра внутренней памяти, SD-карт и USB-накопичутелей, а также работы как системный выбор файлов.</string>
+    <string name="permission_grant">Предоставить доступ</string>
+    <string name="permission_open_settings">Открыть настройки приложения</string>
+
+    <!-- Navigation and storage roots -->
+    <string name="nav_menu">Меню навигации</string>
+    <string name="nav_back">Назад</string>
+    <string name="section_storage">Хранилище</string>
+    <string name="section_quick_roots">Быстрый доступ</string>
+    <string name="section_bookmarks">Закладки</string>
+    <string name="root_internal_storage">Внутреннее хранилище</string>
+    <string name="root_sd_card">SD-карта</string>
+    <string name="root_usb_storage">USB-накопитель</string>
+    <string name="root_downloads">Загрузки</string>
+    <string name="root_movies">Видео</string>
+    <string name="root_pictures">Изображения</string>
+    <string name="root_documents">Документы</string>
+    <string name="storage_capacity_summary">Свободно %1$s из %2$s</string>
+    <string name="storage_read_only">Только чтение</string>
+    <string name="bookmarks_empty">Нет закреплённых папок</string>
+
+    <!-- Toolbar and browser controls -->
+    <string name="action_search">Поиск</string>
+    <string name="search_hint">Поиск в текущей папке</string>
+    <string name="search_clear">Очистить поиск</string>
+    <string name="search_results_header">Результаты поиска (%1$d)</string>
+    <string name="search_empty">Подходящие файлы не найдены</string>
+    <string name="action_sort">Сортировка</string>
+    <string name="action_view_grid">Сетка</string>
+    <string name="action_view_list">Список</string>
+    <string name="action_new_folder">Новая папка</string>
+    <string name="action_select">Выбор нескольких</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_clear_selection">Снять выбор</string>
+    <string name="action_refresh">Обновить</string>
+    <string name="action_more">Ещё</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_show_hidden">Показать скрытые файлы</string>
+    <string name="action_hide_hidden">Скрыть скрытые файлы</string>
+    <string name="action_pin_folder">Закрепить папку</string>
+    <string name="action_unpin_folder">Открепить папку</string>
+    <plurals name="selected_count">
+        <item quantity="one">Выбран %1$d</item>
+        <item quantity="few">Выбрано %1$d</item>
+        <item quantity="many">Выбрано %1$d</item>
+        <item quantity="other">Выбрано %1$d</item>
+    </plurals>
+
+    <!-- File list states -->
+    <string name="folder_empty">Эта папка пуста</string>
+    <string name="zip_empty">Этот архив пуст</string>
+    <string name="zip_readonly_banner">Просмотр ZIP-архива (только чтение)</string>
+    <string name="folder_item_label">Папка</string>
+    <string name="symlink_label">Символическая ссылка</string>
+
+    <!-- File actions -->
+    <string name="action_open">Открыть</string>
+    <string name="action_open_with">Открыть с помощью</string>
+    <string name="action_install_apk">Установить APK</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_move">Переместить</string>
+    <string name="action_copy_to_other_pane">Копировать в другую панель</string>
+    <string name="action_move_to_other_pane">Переместить в другую панель</string>
+    <string name="action_extract_to_other_pane">Извлечь в другую панель</string>
+    <string name="pane_label">Панель %1$d</string>
+    <string name="action_paste_here">Вставить сюда (%1$d)</string>
+    <string name="action_cancel_clipboard">Очистить буфер</string>
+    <string name="action_rename">Переименовать</string>
+    <string name="action_compress">Сжать в ZIP</string>
+    <string name="action_extract_here">Извлечь сюда</string>
+    <string name="action_extract_all">Извлечь всё сюда</string>
+    <string name="action_properties">Свойства</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_confirm">Подтвердить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_create">Создать</string>
+
+    <!-- Picker mode -->
+    <string name="picker_title_open">Выберите файл</string>
+    <string name="picker_title_open_multiple">Выберите файлы</string>
+    <string name="picker_title_create">Сохранить файл</string>
+    <string name="picker_title_tree">Выберите папку</string>
+    <string name="picker_confirm_files">Выбрать (%1$d)</string>
+    <string name="picker_confirm_folder">Использовать эту папку</string>
+    <string name="picker_filename_hint">Имя файла</string>
+    <string name="picker_filter_badge">Фильтр: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_new_folder_title">Новая папка</string>
+    <string name="dialog_new_folder_hint">Имя папки</string>
+    <string name="dialog_rename_title">Переименовать</string>
+    <string name="dialog_rename_hint">Имя</string>
+    <string name="dialog_compress_title">Создать ZIP-архив</string>
+    <string name="dialog_compress_hint">Имя архива (.zip)</string>
+    <plurals name="dialog_delete_title">
+        <item quantity="one">Удалить %1$d элемент?</item>
+        <item quantity="few">Удалить %1$d элемента?</item>
+        <item quantity="many">Удалить %1$d элементов?</item>
+        <item quantity="other">Удалить %1$d элементов?</item>
+    </plurals>
+    <string name="dialog_delete_message">Общий размер: %1$s. Это действие нельзя отменить.</string>
+    <string name="dialog_conflict_title">Файл уже существует</string>
+    <string name="dialog_conflict_message">Файл с именем «%1$s» уже существует в этой папке.</string>
+    <string name="dialog_conflict_overwrite">Заменить</string>
+    <string name="dialog_conflict_skip">Пропустить</string>
+    <string name="dialog_conflict_keep_both">Сохранить оба</string>
+    <string name="dialog_conflict_apply_all">Применить ко всем оставшимся конфликтам</string>
+
+    <!-- Progress -->
+    <string name="progress_copying">Копирование файлов</string>
+    <string name="progress_moving">Перемещение файлов</string>
+    <string name="progress_deleting">Удаление файлов</string>
+    <string name="progress_compressing">Создание ZIP-архива</string>
+    <string name="progress_extracting">Извлечение ZIP-архива</string>
+    <string name="progress_items_summary">%1$d из %2$d</string>
+
+    <!-- Properties -->
+    <string name="properties_title">Свойства</string>
+    <string name="properties_name">Имя</string>
+    <string name="properties_path">Путь</string>
+    <string name="properties_type">Тип</string>
+    <string name="properties_size">Размер</string>
+    <string name="properties_modified">Изменён</string>
+    <string name="properties_access">Доступ</string>
+    <string name="properties_access_rw">Чтение и запись</string>
+    <string name="properties_access_ro">Только чтение</string>
+    <string name="properties_calculating">Вычисление…</string>
+    <plurals name="properties_folder_size_summary">
+        <item quantity="one">%1$s (%2$d элемент)</item>
+        <item quantity="few">%1$s (%2$d элемента)</item>
+        <item quantity="many">%1$s (%2$d элементов)</item>
+        <item quantity="other">%1$s (%2$d элементов)</item>
+    </plurals>
+    <string name="properties_sha256">SHA-256</string>
+    <string name="properties_compute_sha256">Вычислить SHA-256</string>
+    <string name="properties_copy_sha256">Копировать контрольную сумму</string>
+
+    <!-- Sort -->
+    <string name="sort_title">Сортировка и вид</string>
+    <string name="sort_by_name">Имя</string>
+    <string name="sort_by_date">Дата изменения</string>
+    <string name="sort_by_size">Размер</string>
+    <string name="sort_by_type">Тип</string>
+    <string name="sort_ascending">По возрастанию</string>
+    <string name="sort_descending">По убыванию</string>
+    <string name="sort_folders_first">Сначала папки</string>
+
+    <!-- Settings and About -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_appearance">Внешний вид</string>
+    <string name="settings_section_browsing">Просмотр</string>
+    <string name="settings_section_storage">Кэш</string>
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_theme_label">Тема</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_dynamic_color">Динамические цвета</string>
+    <string name="settings_dynamic_color_desc">Подстраивать акценты под обои системы</string>
+    <string name="settings_show_hidden">Показывать скрытые файлы и папки</string>
+    <string name="settings_folders_first">Показывать папки перед файлами</string>
+    <string name="settings_dual_pane">Двухпанельный режим</string>
+    <string name="settings_dual_pane_desc">Две независимые папки с быстрым копированием и перемещением между панелями</string>
+    <string name="settings_clear_cache">Очистить кэш миниатюр</string>
+    <string name="settings_clear_cache_desc">Удалить кэшированные миниатюры изображений, видео и APK</string>
+    <string name="about_subtitle">Файловый менеджер и системный выбор файлов</string>
+    <string name="about_version_label">Версия</string>
+    <string name="about_license_label">Лицензия</string>
+    <string name="about_license_value">GPL-3.0-or-later</string>
+    <string name="about_source_label">Исходный код</string>
+    <string name="about_source_value">github.com/sachesi/tote</string>
+
+    <!-- Status and error messages -->
+    <string name="status_folder_created">Папка создана</string>
+    <string name="status_renamed">Переименовано</string>
+    <string name="status_deleted">Удалено</string>
+    <string name="status_copied">Копирование завершено</string>
+    <string name="status_moved">Перемещение завершено</string>
+    <string name="status_compressed">Архив создан</string>
+    <string name="status_extracted">Архив извлечён</string>
+    <string name="status_operation_canceled">Операция отменена</string>
+    <string name="status_cache_cleared">Кэш миниатюр очищен</string>
+    <string name="status_bookmark_added">Папка закреплена</string>
+    <string name="status_bookmark_removed">Закладка удалена</string>
+    <string name="status_checksum_copied">SHA-256 скопирован</string>
+    <string name="error_invalid_name">Недопустимое имя. Избегайте разделителей пути, управляющих символов и зарезервированных имён.</string>
+    <string name="error_already_exists">Элемент с таким именем уже существует.</string>
+    <string name="error_read_directory">Не удалось прочитать эту папку.</string>
+    <string name="error_operation_failed">Ошибка файловой операции.</string>
+    <string name="error_read_only">Целевое хранилище доступно только для чтения.</string>
+    <string name="error_self_destination">Нельзя копировать или перемещать папку в саму себя.</string>
+    <string name="error_zip_unsafe">Архив заблокирован проверкой безопасности путей или размера.</string>
+    <string name="error_zip_corrupt">Не удалось прочитать ZIP-архив.</string>
+    <string name="error_no_app_to_open">Нет установленного приложения для открытия этого файла.</string>
+    <string name="error_apk_install_permission">Разрешите установку из неизвестных источников для Tote, затем снова нажмите «Установить APK».</string>
+    <string name="error_apk_install_failed">Не удалось запустить установщик пакетов.</string>
+    <string name="error_picker_failed">Не удалось завершить выбор файлов.</string>
+</resources>

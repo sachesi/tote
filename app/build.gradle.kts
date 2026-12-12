@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (findProperty("tote.versionCode") as String?)?.toInt() ?: 1
-        versionName = (findProperty("tote.versionName") as String?) ?: "0.1.0"
+        versionName = (findProperty("tote.versionName") as String?) ?: "0.2.0"
     }
 
     buildTypes {

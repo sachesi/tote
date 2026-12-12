@@ -30,10 +30,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -114,15 +112,9 @@ fun TouchNavigationSidebarContent(
             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
             SidebarSectionTitle(stringResource(R.string.section_quick_roots))
             for (root in quickRoots) {
-                NavigationDrawerItem(
-                    label = { Text(text = resolveQuickRootLabel(root.kind), maxLines = 1) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(resolveQuickRootIcon(root.kind)),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    },
+                SidebarNavRow(
+                    label = resolveQuickRootLabel(root.kind),
+                    iconRes = resolveQuickRootIcon(root.kind),
                     selected = currentPath == root.path,
                     onClick = { onSelectPath(root.path) },
                 )
@@ -140,21 +132,9 @@ fun TouchNavigationSidebarContent(
             )
         } else {
             for (bookmark in bookmarks) {
-                NavigationDrawerItem(
-                    label = {
-                        Text(
-                            text = bookmark.label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bookmark),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    },
+                SidebarNavRow(
+                    label = bookmark.label,
+                    iconRes = R.drawable.ic_bookmark,
                     selected = currentPath == bookmark.path,
                     onClick = { onSelectPath(bookmark.path) },
                 )
@@ -163,19 +143,56 @@ fun TouchNavigationSidebarContent(
 
         if (!isPickerMode) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
-            NavigationDrawerItem(
-                label = { Text(text = stringResource(R.string.action_settings)) },
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_settings),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                },
+            SidebarNavRow(
+                label = stringResource(R.string.action_settings),
+                iconRes = R.drawable.ic_settings,
                 selected = false,
                 onClick = onOpenSettings,
             )
         }
+    }
+}
+
+@Composable
+private fun SidebarNavRow(
+    label: String,
+    @DrawableRes iconRes: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val bg = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+    }
+    val contentTint = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ItemShape)
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = contentTint,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            color = contentTint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -267,17 +284,28 @@ fun TouchBreadcrumbBar(
         listState.animateScrollToItem(segments.lastIndex)
     }
 
+    val chipShape = RoundedCornerShape(10.dp)
     LazyRow(
         state = listState,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
         itemsIndexed(segments, key = { idx, seg -> "${seg.isVirtualZip}:${seg.path}:$idx" }) { index, segment ->
             val isLast = index == segments.lastIndex
-            TextButton(
-                onClick = { onSegmentClick(segment) },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            Box(
+                modifier = Modifier
+                    .clip(chipShape)
+                    .background(
+                        if (isLast) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                        },
+                    )
+                    .clickable { onSegmentClick(segment) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 Text(
                     text = segment.label,
@@ -315,14 +343,14 @@ fun TouchFileListRow(
     modifier: Modifier = Modifier,
 ) {
     val bg = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
     } else {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
     }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 10.dp, vertical = 3.dp)
             .clip(ItemShape)
             .background(bg)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
@@ -491,13 +519,13 @@ fun TouchZipEntryRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 10.dp, vertical = 3.dp)
             .clip(ItemShape)
             .background(
                 if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                 } else {
-                    MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
                 },
             )
             .clickable(onClick = onClick)

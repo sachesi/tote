@@ -1,5 +1,6 @@
 package dev.tote.files.ui.touch
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -140,11 +142,19 @@ fun TouchBrowserShell(
             )
         }
     } else {
+        val isDrawerOpenOrOpening = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
+        BackHandler(enabled = state.activeDialog == null && isDrawerOpenOrOpening) {
+            coroutineScope.launch { drawerState.close() }
+        }
         ModalNavigationDrawer(
             drawerState = drawerState,
-            gesturesEnabled = !state.isDualPaneActive || state.activePaneIndex == 0,
+            gesturesEnabled = isDrawerOpenOrOpening || !state.isDualPaneActive || state.activePaneIndex == 0,
             drawerContent = {
-                ModalDrawerSheet(modifier = Modifier.width(292.dp)) {
+                ModalDrawerSheet(
+                    modifier = Modifier
+                        .widthIn(max = 292.dp)
+                        .fillMaxWidth(0.82f),
+                ) {
                     TouchNavigationSidebarContent(
                         volumes = state.volumes,
                         quickRoots = state.quickRoots,
@@ -153,6 +163,7 @@ fun TouchBrowserShell(
                         isPickerMode = state.isPickerMode,
                         onSelectPath = navigateAndCloseDrawer,
                         onOpenSettings = openSettingsAndClose,
+                        onCloseDrawer = { coroutineScope.launch { drawerState.close() } },
                     )
                 }
             },
@@ -1022,10 +1033,10 @@ private fun TouchEntryListOrGrid(
 
     if (state.preferences.viewMode == ViewMode.GRID) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 132.dp),
+            columns = GridCells.Adaptive(minSize = 144.dp),
             contentPadding = PaddingValues(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 84.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(displayed, key = { it.path }) { item ->

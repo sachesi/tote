@@ -53,6 +53,7 @@ import dev.tote.files.model.QuickRootInfo
 import dev.tote.files.model.StorageVolumeInfo
 import dev.tote.files.model.ZipEntryItem
 import dev.tote.files.ui.components.FileThumbnail
+import dev.tote.files.ui.components.FileThumbnailBox
 import dev.tote.files.ui.theme.formatEpochTimestamp
 import dev.tote.files.ui.theme.resolveQuickRootIcon
 import dev.tote.files.ui.theme.resolveQuickRootLabel
@@ -71,6 +72,7 @@ fun TouchNavigationSidebarContent(
     onSelectPath: (String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onCloseDrawer: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -78,6 +80,27 @@ fun TouchNavigationSidebarContent(
             .padding(horizontal = 12.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        if (onCloseDrawer != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 14.dp, end = 4.dp, bottom = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                IconButton(onClick = onCloseDrawer) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.action_close),
+                    )
+                }
+            }
+        }
         SidebarSectionTitle(stringResource(R.string.section_storage))
         for (volume in volumes) {
             VolumeDrawerItem(
@@ -240,7 +263,7 @@ fun TouchBreadcrumbBar(
 ) {
     if (segments.isEmpty()) return
     val listState = rememberLazyListState()
-    LaunchedEffect(segments.size) {
+    LaunchedEffect(segments) {
         listState.animateScrollToItem(segments.lastIndex)
     }
 
@@ -371,7 +394,7 @@ fun TouchFileGridCard(
     } else {
         MaterialTheme.colorScheme.outlineVariant
     }
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(ItemShape)
@@ -382,41 +405,77 @@ fun TouchFileGridCard(
                     MaterialTheme.colorScheme.surface
                 },
             )
-            .border(1.dp, borderColor, ItemShape)
+            .border(if (selected) 1.5.dp else 1.dp, borderColor, ItemShape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .height(92.dp),
         ) {
-            Box {
-                FileThumbnail(item = item, thumbnailCache = thumbnailCache, size = 76.dp, cornerRadius = 12.dp)
-                if (selected) {
-                    SelectionCheckBadge(modifier = Modifier.align(Alignment.TopEnd))
-                }
-            }
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (showOverflow) {
-            IconButton(
-                onClick = onMoreClick,
+            FileThumbnailBox(
+                item = item,
+                thumbnailCache = thumbnailCache,
+                iconSize = 40.dp,
+                cornerRadius = 0.dp,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(34.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_more_vert),
-                    contentDescription = stringResource(R.string.action_more),
-                    modifier = Modifier.size(18.dp),
+                    .fillMaxWidth()
+                    .height(92.dp),
+            )
+            if (selected) {
+                SelectionCheckBadge(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp),
                 )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = 10.dp,
+                    end = if (showOverflow) 2.dp else 10.dp,
+                    top = 8.dp,
+                    bottom = 8.dp,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    minLines = 2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = if (item.isDirectory) {
+                        stringResource(R.string.folder_item_label)
+                    } else {
+                        ByteSizeFormatter.formatBytes(item.sizeBytes)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (showOverflow) {
+                IconButton(
+                    onClick = onMoreClick,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more_vert),
+                        contentDescription = stringResource(R.string.action_more),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }

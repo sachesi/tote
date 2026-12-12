@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,8 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PermanentDrawerSheet
-import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,6 +53,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
@@ -89,6 +90,8 @@ import dev.tote.files.ui.theme.resolveStatusMessage
 import dev.tote.files.ui.theme.resolveVolumeLabel
 import kotlinx.coroutines.launch
 
+private val FramedPanelShape = RoundedCornerShape(16.dp)
+
 @Composable
 fun TouchBrowserShell(
     state: BrowserUiState,
@@ -100,6 +103,7 @@ fun TouchBrowserShell(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
     val usePermanentSidebar = widthClass == WindowWidthClass.EXPANDED
+    val useFramedLayout = widthClass != WindowWidthClass.COMPACT
 
     val navigateAndCloseDrawer: (String) -> Unit = { path ->
         viewModel.navigateToDirectory(path)
@@ -116,30 +120,52 @@ fun TouchBrowserShell(
     }
 
     if (usePermanentSidebar) {
-        PermanentNavigationDrawer(
-            drawerContent = {
-                PermanentDrawerSheet(modifier = Modifier.width(if (state.isDualPaneActive) 244.dp else 272.dp)) {
-                    TouchNavigationSidebarContent(
-                        volumes = state.volumes,
-                        quickRoots = state.quickRoots,
-                        bookmarks = state.preferences.bookmarks,
-                        currentPath = state.currentPath,
-                        isPickerMode = state.isPickerMode,
-                        onSelectPath = navigateAndCloseDrawer,
-                        onOpenSettings = openSettingsAndClose,
-                    )
-                }
-            },
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TouchMainScaffold(
-                state = state,
-                widthClass = widthClass,
-                showDrawerButton = false,
-                onOpenDrawer = {},
-                viewModel = viewModel,
-                thumbnailCache = thumbnailCache,
-                snackbarHost = snackbarHost,
-            )
+            Box(
+                modifier = Modifier
+                    .width(if (state.isDualPaneActive) 244.dp else 272.dp)
+                    .fillMaxHeight()
+                    .clip(FramedPanelShape)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+            ) {
+                TouchNavigationSidebarContent(
+                    volumes = state.volumes,
+                    quickRoots = state.quickRoots,
+                    bookmarks = state.preferences.bookmarks,
+                    currentPath = state.currentPath,
+                    isPickerMode = state.isPickerMode,
+                    onSelectPath = navigateAndCloseDrawer,
+                    onOpenSettings = openSettingsAndClose,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(FramedPanelShape)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+            ) {
+                TouchMainScaffold(
+                    state = state,
+                    widthClass = widthClass,
+                    useFramedLayout = true,
+                    showDrawerButton = false,
+                    onOpenDrawer = {},
+                    viewModel = viewModel,
+                    thumbnailCache = thumbnailCache,
+                    snackbarHost = snackbarHost,
+                )
+            }
         }
     } else {
         val isDrawerOpenOrOpening = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
@@ -150,33 +176,97 @@ fun TouchBrowserShell(
             drawerState = drawerState,
             gesturesEnabled = isDrawerOpenOrOpening || !state.isDualPaneActive || state.activePaneIndex == 0,
             drawerContent = {
-                ModalDrawerSheet(
-                    modifier = Modifier
-                        .widthIn(max = 292.dp)
-                        .fillMaxWidth(0.82f),
-                ) {
-                    TouchNavigationSidebarContent(
-                        volumes = state.volumes,
-                        quickRoots = state.quickRoots,
-                        bookmarks = state.preferences.bookmarks,
-                        currentPath = state.currentPath,
-                        isPickerMode = state.isPickerMode,
-                        onSelectPath = navigateAndCloseDrawer,
-                        onOpenSettings = openSettingsAndClose,
-                        onCloseDrawer = { coroutineScope.launch { drawerState.close() } },
-                    )
+                if (useFramedLayout) {
+                    ModalDrawerSheet(
+                        drawerContainerColor = Color.Transparent,
+                        drawerTonalElevation = 0.dp,
+                        windowInsets = WindowInsets(0),
+                        modifier = Modifier
+                            .widthIn(max = 312.dp)
+                            .fillMaxWidth(0.82f),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .statusBarsPadding()
+                                .navigationBarsPadding()
+                                .padding(10.dp)
+                                .clip(FramedPanelShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+                        ) {
+                            TouchNavigationSidebarContent(
+                                volumes = state.volumes,
+                                quickRoots = state.quickRoots,
+                                bookmarks = state.preferences.bookmarks,
+                                currentPath = state.currentPath,
+                                isPickerMode = state.isPickerMode,
+                                onSelectPath = navigateAndCloseDrawer,
+                                onOpenSettings = openSettingsAndClose,
+                                onCloseDrawer = { coroutineScope.launch { drawerState.close() } },
+                            )
+                        }
+                    }
+                } else {
+                    ModalDrawerSheet(
+                        modifier = Modifier
+                            .widthIn(max = 292.dp)
+                            .fillMaxWidth(0.82f),
+                    ) {
+                        TouchNavigationSidebarContent(
+                            volumes = state.volumes,
+                            quickRoots = state.quickRoots,
+                            bookmarks = state.preferences.bookmarks,
+                            currentPath = state.currentPath,
+                            isPickerMode = state.isPickerMode,
+                            onSelectPath = navigateAndCloseDrawer,
+                            onOpenSettings = openSettingsAndClose,
+                            onCloseDrawer = { coroutineScope.launch { drawerState.close() } },
+                        )
+                    }
                 }
             },
         ) {
-            TouchMainScaffold(
-                state = state,
-                widthClass = widthClass,
-                showDrawerButton = true,
-                onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
-                viewModel = viewModel,
-                thumbnailCache = thumbnailCache,
-                snackbarHost = snackbarHost,
-            )
+            if (useFramedLayout) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
+                        .padding(10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(FramedPanelShape)
+                            .background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+                    ) {
+                        TouchMainScaffold(
+                            state = state,
+                            widthClass = widthClass,
+                            useFramedLayout = true,
+                            showDrawerButton = true,
+                            onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
+                            viewModel = viewModel,
+                            thumbnailCache = thumbnailCache,
+                            snackbarHost = snackbarHost,
+                        )
+                    }
+                }
+            } else {
+                TouchMainScaffold(
+                    state = state,
+                    widthClass = widthClass,
+                    useFramedLayout = false,
+                    showDrawerButton = true,
+                    onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
+                    viewModel = viewModel,
+                    thumbnailCache = thumbnailCache,
+                    snackbarHost = snackbarHost,
+                )
+            }
         }
     }
 }
@@ -186,6 +276,7 @@ fun TouchBrowserShell(
 private fun TouchMainScaffold(
     state: BrowserUiState,
     widthClass: WindowWidthClass,
+    useFramedLayout: Boolean,
     showDrawerButton: Boolean,
     onOpenDrawer: () -> Unit,
     viewModel: FileBrowserViewModel,
@@ -193,18 +284,25 @@ private fun TouchMainScaffold(
     snackbarHost: @Composable () -> Unit,
 ) {
     Scaffold(
+        containerColor = if (useFramedLayout) Color.Transparent else MaterialTheme.colorScheme.background,
+        contentWindowInsets = if (useFramedLayout) WindowInsets(0) else TopAppBarDefaults.windowInsets,
         snackbarHost = snackbarHost,
         topBar = {
             TouchBrowserTopBar(
                 state = state,
                 widthClass = widthClass,
+                useFramedLayout = useFramedLayout,
                 showDrawerButton = showDrawerButton,
                 onOpenDrawer = onOpenDrawer,
                 viewModel = viewModel,
             )
         },
         bottomBar = {
-            TouchContextualBottomBar(state = state, viewModel = viewModel)
+            TouchContextualBottomBar(
+                state = state,
+                useFramedLayout = useFramedLayout,
+                viewModel = viewModel,
+            )
         },
         floatingActionButton = {
             if (state.canCreateInCurrentDir && !state.isSelectionMode && !state.searchActive) {
@@ -242,15 +340,25 @@ private fun TouchMainScaffold(
 private fun TouchBrowserTopBar(
     state: BrowserUiState,
     widthClass: WindowWidthClass,
+    useFramedLayout: Boolean,
     showDrawerButton: Boolean,
     onOpenDrawer: () -> Unit,
     viewModel: FileBrowserViewModel,
 ) {
     when {
-        state.isSelectionMode -> SelectionTopBar(state = state, viewModel = viewModel)
-        state.searchActive -> SearchTopBar(query = state.searchQuery, viewModel = viewModel)
+        state.isSelectionMode -> SelectionTopBar(
+            state = state,
+            useFramedLayout = useFramedLayout,
+            viewModel = viewModel,
+        )
+        state.searchActive -> SearchTopBar(
+            query = state.searchQuery,
+            useFramedLayout = useFramedLayout,
+            viewModel = viewModel,
+        )
         state.isPickerMode -> PickerTopBar(
             state = state,
+            useFramedLayout = useFramedLayout,
             showDrawerButton = showDrawerButton,
             onOpenDrawer = onOpenDrawer,
             viewModel = viewModel,
@@ -258,6 +366,7 @@ private fun TouchBrowserTopBar(
         else -> ManagerTopBar(
             state = state,
             widthClass = widthClass,
+            useFramedLayout = useFramedLayout,
             showDrawerButton = showDrawerButton,
             onOpenDrawer = onOpenDrawer,
             viewModel = viewModel,
@@ -267,12 +376,31 @@ private fun TouchBrowserTopBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun framedTopBarColors(useFramedLayout: Boolean) = if (useFramedLayout) {
+    TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+} else {
+    TopAppBarDefaults.topAppBarColors()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun framedTopBarInsets(useFramedLayout: Boolean): WindowInsets = if (useFramedLayout) {
+    WindowInsets(0)
+} else {
+    TopAppBarDefaults.windowInsets
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun SelectionTopBar(
     state: BrowserUiState,
+    useFramedLayout: Boolean,
     viewModel: FileBrowserViewModel,
 ) {
     val count = if (state.isZipMode) state.selectedZipEntryPaths.size else state.selectedPaths.size
     TopAppBar(
+        colors = framedTopBarColors(useFramedLayout),
+        windowInsets = framedTopBarInsets(useFramedLayout),
         navigationIcon = {
             IconButton(onClick = viewModel::clearSelection) {
                 Icon(
@@ -297,6 +425,7 @@ private fun SelectionTopBar(
 @Composable
 private fun SearchTopBar(
     query: String,
+    useFramedLayout: Boolean,
     viewModel: FileBrowserViewModel,
 ) {
     val searchRequester = remember { FocusRequester() }
@@ -305,6 +434,8 @@ private fun SearchTopBar(
     }
 
     TopAppBar(
+        colors = framedTopBarColors(useFramedLayout),
+        windowInsets = framedTopBarInsets(useFramedLayout),
         navigationIcon = {
             IconButton(onClick = viewModel::closeSearch) {
                 Icon(
@@ -348,6 +479,7 @@ private fun SearchTopBar(
 @Composable
 private fun PickerTopBar(
     state: BrowserUiState,
+    useFramedLayout: Boolean,
     showDrawerButton: Boolean,
     onOpenDrawer: () -> Unit,
     viewModel: FileBrowserViewModel,
@@ -361,6 +493,8 @@ private fun PickerTopBar(
     }
 
     TopAppBar(
+        colors = framedTopBarColors(useFramedLayout),
+        windowInsets = framedTopBarInsets(useFramedLayout),
         navigationIcon = {
             if (showDrawerButton) {
                 IconButton(onClick = onOpenDrawer) {
@@ -414,6 +548,7 @@ private fun PickerTopBar(
 private fun ManagerTopBar(
     state: BrowserUiState,
     widthClass: WindowWidthClass,
+    useFramedLayout: Boolean,
     showDrawerButton: Boolean,
     onOpenDrawer: () -> Unit,
     viewModel: FileBrowserViewModel,
@@ -421,6 +556,8 @@ private fun ManagerTopBar(
     var overflowExpanded by remember { mutableStateOf(false) }
 
     TopAppBar(
+        colors = framedTopBarColors(useFramedLayout),
+        windowInsets = framedTopBarInsets(useFramedLayout),
         navigationIcon = {
             if (showDrawerButton) {
                 IconButton(onClick = onOpenDrawer) {
@@ -453,6 +590,12 @@ private fun ManagerTopBar(
                     Icon(
                         painter = painterResource(R.drawable.ic_create_new_folder),
                         contentDescription = stringResource(R.string.action_new_folder),
+                    )
+                }
+                IconButton(onClick = viewModel::openNewFileDialog) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_create_new_file),
+                        contentDescription = stringResource(R.string.action_new_file),
                     )
                 }
             }
@@ -1093,11 +1236,12 @@ private fun EmptyStatePlaceholder(text: String) {
 @Composable
 private fun TouchContextualBottomBar(
     state: BrowserUiState,
+    useFramedLayout: Boolean,
     viewModel: FileBrowserViewModel,
 ) {
     val picker = state.pickerRequest
     if (picker != null) {
-        PickerBottomBar(state = state, viewModel = viewModel)
+        PickerBottomBar(state = state, useFramedLayout = useFramedLayout, viewModel = viewModel)
         return
     }
     if (!state.isSelectionMode || state.isZipMode) return
@@ -1182,15 +1326,20 @@ private fun TouchContextualBottomBar(
 @Composable
 private fun PickerBottomBar(
     state: BrowserUiState,
+    useFramedLayout: Boolean,
     viewModel: FileBrowserViewModel,
 ) {
     val picker = state.pickerRequest ?: return
+    val insetsModifier = if (useFramedLayout) {
+        Modifier.imePadding()
+    } else {
+        Modifier.navigationBarsPadding().imePadding()
+    }
     Surface(
         tonalElevation = 4.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .imePadding(),
+            .then(insetsModifier),
     ) {
         when (picker.mode) {
             PickerMode.CREATE_DOCUMENT -> {

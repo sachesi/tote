@@ -36,6 +36,7 @@
     <string name="action_view_grid">Сітка</string>
     <string name="action_view_list">Список</string>
     <string name="action_new_folder">Нова тека</string>
+    <string name="action_new_file">Новий файл</string>
     <string name="action_select">Вибір кількох</string>
     <string name="action_select_all">Вибрати все</string>
     <string name="action_clear_selection">Зняти вибір</string>
@@ -83,6 +84,7 @@
     <string name="action_close">Закрити</string>
     <string name="action_save">Зберегти</string>
     <string name="action_create">Створити</string>
+    <string name="action_clear">Очистити</string>
 
     <!-- Picker mode -->
     <string name="picker_title_open">Виберіть файл</string>
@@ -97,6 +99,8 @@
     <!-- Dialogs -->
     <string name="dialog_new_folder_title">Нова тека</string>
     <string name="dialog_new_folder_hint">Назва теки</string>
+    <string name="dialog_new_file_title">Новий файл</string>
+    <string name="dialog_new_file_hint">Назва файлу</string>
     <string name="dialog_rename_title">Перейменувати</string>
     <string name="dialog_rename_hint">Назва</string>
     <string name="dialog_compress_title">Створити ZIP-архів</string>
@@ -181,6 +185,7 @@
 
     <!-- Status and error messages -->
     <string name="status_folder_created">Теку створено</string>
+    <string name="status_file_created">Файл створено</string>
     <string name="status_renamed">Перейменовано</string>
     <string name="status_deleted">Видалено</string>
     <string name="status_copied">Копіювання завершено</string>

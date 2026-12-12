@@ -75,6 +75,7 @@ data class ClipboardState(
 
 enum class StatusMessage {
     FOLDER_CREATED,
+    FILE_CREATED,
     RENAMED,
     DELETED,
     COPIED,

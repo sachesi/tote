@@ -511,11 +511,25 @@ class FileBrowserViewModel(
     }
 
     fun openNewFolderDialog() {
-        _uiState.update { it.copy(activeDialog = ActiveDialog.NewFolder) }
+        openCreateDialog(ActiveDialog.NewFolder)
+    }
+
+    fun openNewFileDialog() {
+        openCreateDialog(ActiveDialog.NewFile)
+    }
+
+    private fun openCreateDialog(dialog: ActiveDialog) {
+        val state = _uiState.value
+        if (state.isZipMode || state.currentPath.isEmpty()) return
+        if (state.currentRoot?.isReadOnly == true) {
+            showStatus(StatusMessage.ERROR_READ_ONLY)
+            return
+        }
+        _uiState.update { it.copy(activeDialog = dialog, dialogError = null) }
     }
 
     fun openRenameDialog(item: FileItem) {
-        _uiState.update { it.copy(activeDialog = ActiveDialog.Rename(item)) }
+        _uiState.update { it.copy(activeDialog = ActiveDialog.Rename(item), dialogError = null) }
     }
 
     fun openSortDialog() {
@@ -534,7 +548,7 @@ class FileBrowserViewModel(
             File(_uiState.value.currentPath).name.ifEmpty { "archive" }
         }
         _uiState.update {
-            it.copy(activeDialog = ActiveDialog.Compress(sourcePaths, "$baseName.zip"))
+            it.copy(activeDialog = ActiveDialog.Compress(sourcePaths, "$baseName.zip"), dialogError = null)
         }
     }
 
@@ -620,9 +634,15 @@ class FileBrowserViewModel(
         showStatus(StatusMessage.CHECKSUM_COPIED)
     }
 
+    fun clearDialogError() {
+        if (_uiState.value.dialogError != null) {
+            _uiState.update { it.copy(dialogError = null) }
+        }
+    }
+
     fun dismissDialog() {
         propertiesJob?.cancel()
-        _uiState.update { it.copy(activeDialog = null) }
+        _uiState.update { it.copy(activeDialog = null, dialogError = null) }
     }
 
     fun createFolder(rawName: String) {
@@ -630,10 +650,37 @@ class FileBrowserViewModel(
         if (parentPath.isEmpty()) return
         viewModelScope.launch {
             fileOperations.createDirectory(parentPath, rawName).onSuccess {
-                _uiState.update { it.copy(activeDialog = null, statusMessage = StatusMessage.FOLDER_CREATED) }
+                _uiState.update {
+                    it.copy(
+                        activeDialog = null,
+                        dialogError = null,
+                        statusMessage = StatusMessage.FOLDER_CREATED,
+                    )
+                }
                 refreshVisiblePanes()
             }.onFailure { err ->
-                showStatus((err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED)
+                val status = (err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED
+                _uiState.update { it.copy(dialogError = status) }
+            }
+        }
+    }
+
+    fun createFile(rawName: String) {
+        val parentPath = _uiState.value.currentPath
+        if (parentPath.isEmpty()) return
+        viewModelScope.launch {
+            fileOperations.createEmptyFile(parentPath, rawName, allowExisting = false).onSuccess {
+                _uiState.update {
+                    it.copy(
+                        activeDialog = null,
+                        dialogError = null,
+                        statusMessage = StatusMessage.FILE_CREATED,
+                    )
+                }
+                refreshVisiblePanes()
+            }.onFailure { err ->
+                val status = (err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED
+                _uiState.update { it.copy(dialogError = status) }
             }
         }
     }
@@ -641,10 +688,17 @@ class FileBrowserViewModel(
     fun renameItem(item: FileItem, newName: String) {
         viewModelScope.launch {
             fileOperations.rename(item.path, newName).onSuccess {
-                _uiState.update { it.copy(activeDialog = null, statusMessage = StatusMessage.RENAMED) }
+                _uiState.update {
+                    it.copy(
+                        activeDialog = null,
+                        dialogError = null,
+                        statusMessage = StatusMessage.RENAMED,
+                    )
+                }
                 refreshVisiblePanes()
             }.onFailure { err ->
-                showStatus((err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED)
+                val status = (err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED
+                _uiState.update { it.copy(dialogError = status) }
             }
         }
     }
@@ -724,7 +778,7 @@ class FileBrowserViewModel(
         val trimmed = rawArchiveName.trim()
         val withExt = if (trimmed.endsWith(".zip", ignoreCase = true)) trimmed else "$trimmed.zip"
         if (FilenameSanitizer.validateFilename(withExt) !is FilenameValidationResult.Valid) {
-            showStatus(StatusMessage.ERROR_INVALID_NAME)
+            _uiState.update { it.copy(dialogError = StatusMessage.ERROR_INVALID_NAME) }
             return
         }
         val outputPath = "${_uiState.value.currentPath}/$withExt"

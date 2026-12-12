@@ -836,8 +836,10 @@ private fun TvToolbarRow(
                 )
             }
             val pickerMode = state.pickerRequest?.mode
-            if (pickerMode == null || pickerMode == PickerMode.CREATE_DOCUMENT ||
-                pickerMode == PickerMode.OPEN_DOCUMENT_TREE
+            if (state.canCreateInCurrentDir && (
+                pickerMode == null || pickerMode == PickerMode.CREATE_DOCUMENT ||
+                    pickerMode == PickerMode.OPEN_DOCUMENT_TREE
+                )
             ) {
                 item(key = "new_folder") {
                     TvActionButton(
@@ -845,6 +847,15 @@ private fun TvToolbarRow(
                         iconRes = R.drawable.ic_create_new_folder,
                         onClick = viewModel::openNewFolderDialog,
                     )
+                }
+                if (pickerMode == null) {
+                    item(key = "new_file") {
+                        TvActionButton(
+                            label = stringResource(R.string.action_new_file),
+                            iconRes = R.drawable.ic_create_new_file,
+                            onClick = viewModel::openNewFileDialog,
+                        )
+                    }
                 }
             }
             if (!state.isPickerMode) {

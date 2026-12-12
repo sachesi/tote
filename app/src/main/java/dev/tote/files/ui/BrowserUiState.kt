@@ -17,6 +17,7 @@ import dev.tote.files.model.ZipEntryItem
 
 sealed interface ActiveDialog {
     data object NewFolder : ActiveDialog
+    data object NewFile : ActiveDialog
     data class Rename(val item: FileItem) : ActiveDialog
     data class DeleteConfirm(val items: List<FileItem>, val totalBytes: Long) : ActiveDialog
     data class Compress(val sourcePaths: List<String>, val suggestedName: String) : ActiveDialog
@@ -73,6 +74,7 @@ data class BrowserUiState(
     val activeOperation: FileOpProgress? = null,
     val conflictPrompt: ConflictPrompt? = null,
     val activeDialog: ActiveDialog? = null,
+    val dialogError: StatusMessage? = null,
     val statusMessage: StatusMessage? = null,
 ) {
     val isPickerMode: Boolean
@@ -133,6 +135,9 @@ data class BrowserUiState(
 
     val currentRoot: StorageVolumeInfo?
         get() = rootForPath(currentPath)
+
+    val canCreateInCurrentDir: Boolean
+        get() = !isZipMode && currentPath.isNotEmpty() && currentRoot?.isReadOnly != true
 
     val isCurrentFolderBookmarked: Boolean
         get() = currentPath.isNotEmpty() && preferences.bookmarks.any { it.path == currentPath }

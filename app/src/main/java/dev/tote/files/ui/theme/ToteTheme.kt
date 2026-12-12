@@ -313,6 +313,7 @@ fun formatEpochTimestamp(epochMs: Long): String {
 @Composable
 fun resolveStatusMessage(message: StatusMessage): String = when (message) {
     StatusMessage.FOLDER_CREATED -> stringResource(R.string.status_folder_created)
+    StatusMessage.FILE_CREATED -> stringResource(R.string.status_file_created)
     StatusMessage.RENAMED -> stringResource(R.string.status_renamed)
     StatusMessage.DELETED -> stringResource(R.string.status_deleted)
     StatusMessage.COPIED -> stringResource(R.string.status_copied)

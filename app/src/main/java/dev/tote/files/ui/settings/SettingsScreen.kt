@@ -234,7 +234,7 @@ private fun CacheSection(onClearThumbnailCache: () -> Unit) {
                 )
             }
             OutlinedButton(onClick = onClearThumbnailCache) {
-                Text(text = stringResource(R.string.action_confirm))
+                Text(text = stringResource(R.string.action_clear))
             }
         }
     }

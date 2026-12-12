@@ -36,6 +36,7 @@
     <string name="action_view_grid">Grid view</string>
     <string name="action_view_list">List view</string>
     <string name="action_new_folder">New folder</string>
+    <string name="action_new_file">New file</string>
     <string name="action_select">Multi-select</string>
     <string name="action_select_all">Select all</string>
     <string name="action_clear_selection">Clear selection</string>
@@ -81,6 +82,7 @@
     <string name="action_close">Close</string>
     <string name="action_save">Save</string>
     <string name="action_create">Create</string>
+    <string name="action_clear">Clear</string>
 
     <!-- Picker mode -->
     <string name="picker_title_open">Select a file</string>
@@ -95,6 +97,8 @@
     <!-- Dialogs -->
     <string name="dialog_new_folder_title">New folder</string>
     <string name="dialog_new_folder_hint">Folder name</string>
+    <string name="dialog_new_file_title">New file</string>
+    <string name="dialog_new_file_hint">File name</string>
     <string name="dialog_rename_title">Rename</string>
     <string name="dialog_rename_hint">Name</string>
     <string name="dialog_compress_title">Create ZIP archive</string>
@@ -175,6 +179,7 @@
 
     <!-- Status and error messages -->
     <string name="status_folder_created">Folder created</string>
+    <string name="status_file_created">File created</string>
     <string name="status_renamed">Renamed</string>
     <string name="status_deleted">Deleted</string>
     <string name="status_copied">Copy complete</string>

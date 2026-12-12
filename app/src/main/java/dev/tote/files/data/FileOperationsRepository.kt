@@ -39,7 +39,11 @@ interface FileOperationsStore {
     ): Flow<List<FileItem>>
 
     suspend fun createDirectory(parentPath: String, name: String): Result<FileItem>
-    suspend fun createEmptyFile(parentPath: String, name: String): Result<FileItem>
+    suspend fun createEmptyFile(
+        parentPath: String,
+        name: String,
+        allowExisting: Boolean = true,
+    ): Result<FileItem>
     suspend fun rename(sourcePath: String, newName: String): Result<FileItem>
     suspend fun delete(paths: List<String>, onProgress: (FileOpProgress) -> Unit): Result<Unit>
     suspend fun copyOrMove(
@@ -142,7 +146,11 @@ class LocalFileOperationsRepository(
             }
         }
 
-    override suspend fun createEmptyFile(parentPath: String, name: String): Result<FileItem> =
+    override suspend fun createEmptyFile(
+        parentPath: String,
+        name: String,
+        allowExisting: Boolean,
+    ): Result<FileItem> =
         withContext(ioDispatcher) {
             runFileOp {
                 val target = resolveWritableChildTarget(parentPath, name)
@@ -154,7 +162,7 @@ class LocalFileOperationsRepository(
                     } catch (err: IOException) {
                         throw FileOpException.IoFailure("Failed to create file: ${target.path}", err)
                     }
-                } else if (target.isDirectory) {
+                } else if (!allowExisting || target.isDirectory) {
                     throw FileOpException.AlreadyExists(target.path)
                 }
                 toFileItem(target)

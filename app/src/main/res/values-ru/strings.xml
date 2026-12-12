@@ -5,7 +5,7 @@
 
     <!-- Onboarding and permissions -->
     <string name="permission_title">Доступ к локальному хранилищу</string>
-    <string name="permission_body">Tote запрашивает доступ к хранилищу для просмотра внутренней памяти, SD-карт и USB-накопичутелей, а также работы как системный выбор файлов.</string>
+    <string name="permission_body">Tote запрашивает доступ к хранилищу для просмотра внутренней памяти, SD-карт и USB-накопителей, а также работы как системный выбор файлов.</string>
     <string name="permission_grant">Предоставить доступ</string>
     <string name="permission_open_settings">Открыть настройки приложения</string>
 
@@ -36,6 +36,7 @@
     <string name="action_view_grid">Сетка</string>
     <string name="action_view_list">Список</string>
     <string name="action_new_folder">Новая папка</string>
+    <string name="action_new_file">Новый файл</string>
     <string name="action_select">Выбор нескольких</string>
     <string name="action_select_all">Выбрать все</string>
     <string name="action_clear_selection">Снять выбор</string>
@@ -83,6 +84,7 @@
     <string name="action_close">Закрыть</string>
     <string name="action_save">Сохранить</string>
     <string name="action_create">Создать</string>
+    <string name="action_clear">Очистить</string>
 
     <!-- Picker mode -->
     <string name="picker_title_open">Выберите файл</string>
@@ -97,6 +99,8 @@
     <!-- Dialogs -->
     <string name="dialog_new_folder_title">Новая папка</string>
     <string name="dialog_new_folder_hint">Имя папки</string>
+    <string name="dialog_new_file_title">Новый файл</string>
+    <string name="dialog_new_file_hint">Имя файла</string>
     <string name="dialog_rename_title">Переименовать</string>
     <string name="dialog_rename_hint">Имя</string>
     <string name="dialog_compress_title">Создать ZIP-архив</string>
@@ -181,6 +185,7 @@
 
     <!-- Status and error messages -->
     <string name="status_folder_created">Папка создана</string>
+    <string name="status_file_created">Файл создан</string>
     <string name="status_renamed">Переименовано</string>
     <string name="status_deleted">Удалено</string>
     <string name="status_copied">Копирование завершено</string>

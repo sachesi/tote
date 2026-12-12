@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
@@ -62,10 +64,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.tote.files.R
@@ -92,7 +97,7 @@ fun TouchBrowserShell(
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
-    val usePermanentSidebar = widthClass != WindowWidthClass.COMPACT
+    val usePermanentSidebar = widthClass == WindowWidthClass.EXPANDED
 
     val navigateAndCloseDrawer: (String) -> Unit = { path ->
         viewModel.navigateToDirectory(path)
@@ -181,6 +186,7 @@ private fun TouchMainScaffold(
         topBar = {
             TouchBrowserTopBar(
                 state = state,
+                widthClass = widthClass,
                 showDrawerButton = showDrawerButton,
                 onOpenDrawer = onOpenDrawer,
                 viewModel = viewModel,
@@ -190,12 +196,15 @@ private fun TouchMainScaffold(
             TouchContextualBottomBar(state = state, viewModel = viewModel)
         },
         floatingActionButton = {
-            if (!state.isZipMode && !state.isSelectionMode && !state.searchActive) {
+            if (state.canCreateInCurrentDir && !state.isSelectionMode && !state.searchActive) {
                 val pickerMode = state.pickerRequest?.mode
                 if (pickerMode == null || pickerMode == PickerMode.CREATE_DOCUMENT ||
                     pickerMode == PickerMode.OPEN_DOCUMENT_TREE
                 ) {
-                    FloatingActionButton(onClick = viewModel::openNewFolderDialog) {
+                    FloatingActionButton(
+                        onClick = viewModel::openNewFolderDialog,
+                        modifier = Modifier.imePadding(),
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_create_new_folder),
                             contentDescription = stringResource(R.string.action_new_folder),
@@ -221,6 +230,7 @@ private fun TouchMainScaffold(
 @Composable
 private fun TouchBrowserTopBar(
     state: BrowserUiState,
+    widthClass: WindowWidthClass,
     showDrawerButton: Boolean,
     onOpenDrawer: () -> Unit,
     viewModel: FileBrowserViewModel,
@@ -236,6 +246,7 @@ private fun TouchBrowserTopBar(
         )
         else -> ManagerTopBar(
             state = state,
+            widthClass = widthClass,
             showDrawerButton = showDrawerButton,
             onOpenDrawer = onOpenDrawer,
             viewModel = viewModel,
@@ -277,6 +288,11 @@ private fun SearchTopBar(
     query: String,
     viewModel: FileBrowserViewModel,
 ) {
+    val searchRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        runCatching { searchRequester.requestFocus() }
+    }
+
     TopAppBar(
         navigationIcon = {
             IconButton(onClick = viewModel::closeSearch) {
@@ -292,13 +308,16 @@ private fun SearchTopBar(
                 onValueChange = viewModel::updateSearchQuery,
                 placeholder = { Text(text = stringResource(R.string.search_hint)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(searchRequester),
             )
         },
         actions = {
@@ -356,6 +375,16 @@ private fun PickerTopBar(
             }
         },
         actions = {
+            if ((picker.mode == PickerMode.CREATE_DOCUMENT || picker.mode == PickerMode.OPEN_DOCUMENT_TREE) &&
+                state.canCreateInCurrentDir
+            ) {
+                IconButton(onClick = viewModel::openNewFolderDialog) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_create_new_folder),
+                        contentDescription = stringResource(R.string.action_new_folder),
+                    )
+                }
+            }
             IconButton(onClick = viewModel::openSearch) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
@@ -373,6 +402,7 @@ private fun PickerTopBar(
 @Composable
 private fun ManagerTopBar(
     state: BrowserUiState,
+    widthClass: WindowWidthClass,
     showDrawerButton: Boolean,
     onOpenDrawer: () -> Unit,
     viewModel: FileBrowserViewModel,
@@ -407,6 +437,14 @@ private fun ManagerTopBar(
             )
         },
         actions = {
+            if (widthClass != WindowWidthClass.COMPACT && state.canCreateInCurrentDir) {
+                IconButton(onClick = viewModel::openNewFolderDialog) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_create_new_folder),
+                        contentDescription = stringResource(R.string.action_new_folder),
+                    )
+                }
+            }
             IconButton(onClick = viewModel::openSearch) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
@@ -439,6 +477,36 @@ private fun ManagerTopBar(
                     expanded = overflowExpanded,
                     onDismissRequest = { overflowExpanded = false },
                 ) {
+                    if (state.canCreateInCurrentDir) {
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.action_new_folder)) },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_create_new_folder),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
+                            onClick = {
+                                overflowExpanded = false
+                                viewModel.openNewFolderDialog()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.action_new_file)) },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_create_new_file),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
+                            onClick = {
+                                overflowExpanded = false
+                                viewModel.openNewFileDialog()
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = {
                             Text(
@@ -955,7 +1023,7 @@ private fun TouchEntryListOrGrid(
     if (state.preferences.viewMode == ViewMode.GRID) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 132.dp),
-            contentPadding = PaddingValues(10.dp),
+            contentPadding = PaddingValues(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 84.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize(),
@@ -964,6 +1032,7 @@ private fun TouchEntryListOrGrid(
                 TouchFileGridCard(
                     item = item,
                     selected = item.path in pane.selectedPaths,
+                    showOverflow = !state.isPickerMode && !pane.isSelectionMode,
                     thumbnailCache = thumbnailCache,
                     onClick = { viewModel.onItemActivated(item, paneIndex) },
                     onLongClick = {
@@ -971,6 +1040,7 @@ private fun TouchEntryListOrGrid(
                             viewModel.toggleSelection(item.path, paneIndex)
                         }
                     },
+                    onMoreClick = { viewModel.openActionSheet(item, paneIndex) },
                 )
             }
         }
@@ -1108,7 +1178,8 @@ private fun PickerBottomBar(
         tonalElevation = 4.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .imePadding(),
     ) {
         when (picker.mode) {
             PickerMode.CREATE_DOCUMENT -> {

@@ -359,9 +359,11 @@ fun TouchFileListRow(
 fun TouchFileGridCard(
     item: FileItem,
     selected: Boolean,
+    showOverflow: Boolean,
     thumbnailCache: ThumbnailCache,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val borderColor = if (selected) {
@@ -369,7 +371,7 @@ fun TouchFileGridCard(
     } else {
         MaterialTheme.colorScheme.outlineVariant
     }
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(ItemShape)
@@ -381,23 +383,42 @@ fun TouchFileGridCard(
                 },
             )
             .border(1.dp, borderColor, ItemShape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Box {
-            FileThumbnail(item = item, thumbnailCache = thumbnailCache, size = 76.dp, cornerRadius = 12.dp)
-            if (selected) {
-                SelectionCheckBadge(modifier = Modifier.align(Alignment.TopEnd))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box {
+                FileThumbnail(item = item, thumbnailCache = thumbnailCache, size = 76.dp, cornerRadius = 12.dp)
+                if (selected) {
+                    SelectionCheckBadge(modifier = Modifier.align(Alignment.TopEnd))
+                }
+            }
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (showOverflow) {
+            IconButton(
+                onClick = onMoreClick,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(34.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.action_more),
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
-        Text(
-            text = item.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

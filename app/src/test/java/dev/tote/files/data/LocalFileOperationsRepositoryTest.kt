@@ -107,4 +107,27 @@ class LocalFileOperationsRepositoryTest {
         val hiddenSearch = repo.searchRecursive(root.path, "hello", showHidden = true).last()
         assertEquals(setOf("hello.txt", ".hidden_hello.txt"), hiddenSearch.map { it.name }.toSet())
     }
+
+    @Test
+    fun createEmptyFileRespectsAllowExistingFlag() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val root = tempFolder.newFolder("storage_create")
+        val repo = LocalFileOperationsRepository(
+            allowedRootsProvider = { setOf(root.canonicalPath) },
+            appPrivateDirsProvider = { emptySet() },
+            ioDispatcher = dispatcher,
+        )
+
+        val created = repo.createEmptyFile(root.path, "draft.txt", allowExisting = false)
+        assertTrue(created.isSuccess)
+        assertTrue(File(root, "draft.txt").isFile)
+
+        val duplicate = repo.createEmptyFile(root.path, "draft.txt", allowExisting = false)
+        assertTrue(duplicate.isFailure)
+        val err = duplicate.exceptionOrNull() as FileOpException
+        assertEquals(StatusMessage.ERROR_ALREADY_EXISTS, err.status)
+
+        val allowedExisting = repo.createEmptyFile(root.path, "draft.txt", allowExisting = true)
+        assertTrue(allowedExisting.isSuccess)
+    }
 }

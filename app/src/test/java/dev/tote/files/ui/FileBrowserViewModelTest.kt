@@ -11,6 +11,7 @@ import dev.tote.files.model.ConflictChoice
 import dev.tote.files.model.ConflictPrompt
 import dev.tote.files.model.ConflictResolution
 import dev.tote.files.model.FileItem
+import dev.tote.files.model.FileOpException
 import dev.tote.files.model.FileOpProgress
 import dev.tote.files.model.PickerMode
 import dev.tote.files.model.PickerRequest
@@ -253,11 +254,60 @@ class FileBrowserViewModelTest {
         assertFalse(vm.uiState.value.canTransferToOtherPane)
     }
 
+    @Test
+    fun createFileAndFolderSurfaceInlineDialogErrors() = runTest(testDispatcher) {
+        val rootPath = "/storage/emulated/0"
+        val fakeFiles = FakeFileOperationsStore(
+            directories = mapOf(rootPath to emptyList()),
+            failCreateWith = FileOpException.AlreadyExists("$rootPath/dup"),
+        )
+        val vm = createViewModel(rootPath = rootPath, fileOperations = fakeFiles)
+        vm.onPermissionChanged(true)
+        advanceUntilIdle()
+
+        vm.openNewFolderDialog()
+        assertEquals(ActiveDialog.NewFolder, vm.uiState.value.activeDialog)
+        vm.createFolder("dup")
+        advanceUntilIdle()
+        assertEquals(ActiveDialog.NewFolder, vm.uiState.value.activeDialog)
+        assertEquals(StatusMessage.ERROR_ALREADY_EXISTS, vm.uiState.value.dialogError)
+
+        vm.clearDialogError()
+        assertNull(vm.uiState.value.dialogError)
+
+        vm.openNewFileDialog()
+        assertEquals(ActiveDialog.NewFile, vm.uiState.value.activeDialog)
+        fakeFiles.failCreateWith = null
+        vm.createFile("notes.txt")
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.activeDialog)
+        assertNull(vm.uiState.value.dialogError)
+        assertEquals(StatusMessage.FILE_CREATED, vm.uiState.value.statusMessage)
+    }
+
+    @Test
+    fun readOnlyVolumeBlocksCreateDialogs() = runTest(testDispatcher) {
+        val rootPath = "/storage/readonly"
+        val vm = createViewModel(
+            rootPath = rootPath,
+            fileOperations = FakeFileOperationsStore(mapOf(rootPath to emptyList())),
+            isReadOnly = true,
+        )
+        vm.onPermissionChanged(true)
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.canCreateInCurrentDir)
+        vm.openNewFolderDialog()
+        assertNull(vm.uiState.value.activeDialog)
+        assertEquals(StatusMessage.ERROR_READ_ONLY, vm.uiState.value.statusMessage)
+    }
+
     private fun createViewModel(
         rootPath: String,
         fileOperations: FileOperationsStore,
         zipArchives: ZipArchiveStore = FakeZipArchiveStore(),
         pickerRequest: PickerRequest? = null,
+        isReadOnly: Boolean = false,
     ): FileBrowserViewModel {
         val volume = StorageVolumeInfo(
             id = "primary",
@@ -267,7 +317,7 @@ class FileBrowserViewModelTest {
             totalBytes = 10_000L,
             freeBytes = 5_000L,
             isRemovable = false,
-            isReadOnly = false,
+            isReadOnly = isReadOnly,
             isPrimary = true,
         )
         return FileBrowserViewModel(
@@ -322,6 +372,7 @@ class FileBrowserViewModelTest {
     private class FakeFileOperationsStore(
         private val directories: Map<String, List<FileItem>>,
         private val triggerConflict: Boolean = false,
+        var failCreateWith: FileOpException? = null,
     ) : FileOperationsStore {
         var lastCopyDest: String? = null
         var lastCopyMoveFlag: Boolean = false
@@ -339,8 +390,9 @@ class FileBrowserViewModelTest {
             directories.values.flatten().filter { it.name.contains(query, ignoreCase = true) },
         )
 
-        override suspend fun createDirectory(parentPath: String, name: String): Result<FileItem> =
-            Result.success(
+        override suspend fun createDirectory(parentPath: String, name: String): Result<FileItem> {
+            failCreateWith?.let { return Result.failure(it) }
+            return Result.success(
                 FileItem(
                     path = "$parentPath/$name",
                     canonicalPath = "$parentPath/$name",
@@ -357,8 +409,14 @@ class FileBrowserViewModelTest {
                     extension = "",
                 ),
             )
+        }
 
-        override suspend fun createEmptyFile(parentPath: String, name: String): Result<FileItem> {
+        override suspend fun createEmptyFile(
+            parentPath: String,
+            name: String,
+            allowExisting: Boolean,
+        ): Result<FileItem> {
+            failCreateWith?.let { return Result.failure(it) }
             val mime = MimeClassifier.mimeTypeFor(name, false)
             return Result.success(
                 FileItem(

@@ -198,6 +198,8 @@ private fun ToteDialogHost(
         )
     }
 
+    val dialogErrorText = state.dialogError?.let { resolveStatusMessage(it) }
+
     when (val dialog = state.activeDialog) {
         ActiveDialog.NewFolder -> TextInputDialog(
             title = stringResource(R.string.dialog_new_folder_title),
@@ -206,6 +208,18 @@ private fun ToteDialogHost(
             confirmLabel = stringResource(R.string.action_create),
             onConfirm = viewModel::createFolder,
             onDismiss = viewModel::dismissDialog,
+            errorMessage = dialogErrorText,
+            onValueChanged = viewModel::clearDialogError,
+        )
+        ActiveDialog.NewFile -> TextInputDialog(
+            title = stringResource(R.string.dialog_new_file_title),
+            hint = stringResource(R.string.dialog_new_file_hint),
+            initialValue = "",
+            confirmLabel = stringResource(R.string.action_create),
+            onConfirm = viewModel::createFile,
+            onDismiss = viewModel::dismissDialog,
+            errorMessage = dialogErrorText,
+            onValueChanged = viewModel::clearDialogError,
         )
         is ActiveDialog.Rename -> TextInputDialog(
             title = stringResource(R.string.dialog_rename_title),
@@ -214,6 +228,8 @@ private fun ToteDialogHost(
             confirmLabel = stringResource(R.string.action_rename),
             onConfirm = { newName -> viewModel.renameItem(dialog.item, newName) },
             onDismiss = viewModel::dismissDialog,
+            errorMessage = dialogErrorText,
+            onValueChanged = viewModel::clearDialogError,
         )
         is ActiveDialog.Compress -> TextInputDialog(
             title = stringResource(R.string.dialog_compress_title),
@@ -222,6 +238,8 @@ private fun ToteDialogHost(
             confirmLabel = stringResource(R.string.action_create),
             onConfirm = { archiveName -> viewModel.compressItems(dialog.sourcePaths, archiveName) },
             onDismiss = viewModel::dismissDialog,
+            errorMessage = dialogErrorText,
+            onValueChanged = viewModel::clearDialogError,
         )
         is ActiveDialog.DeleteConfirm -> DeleteConfirmDialog(
             itemCount = dialog.items.size,

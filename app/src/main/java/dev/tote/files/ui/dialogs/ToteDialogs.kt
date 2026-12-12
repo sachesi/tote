@@ -64,6 +64,8 @@ fun TextInputDialog(
     confirmLabel: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
+    errorMessage: String? = null,
+    onValueChanged: () -> Unit = {},
 ) {
     var value by remember(initialValue) { mutableStateOf(initialValue) }
     val fieldRequester = remember { FocusRequester() }
@@ -76,19 +78,32 @@ fun TextInputDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title) },
         text = {
-            OutlinedTextField(
-                value = value,
-                onValueChange = { value = it },
-                label = { Text(text = hint) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = { if (value.isNotBlank()) onConfirm(value) },
-                ),
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(fieldRequester),
-            )
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = {
+                        value = it
+                        onValueChanged()
+                    },
+                    label = { Text(text = hint) },
+                    singleLine = true,
+                    isError = errorMessage != null,
+                    supportingText = errorMessage?.let { msg ->
+                        { Text(text = msg, color = MaterialTheme.colorScheme.error) }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { if (value.isNotBlank()) onConfirm(value) },
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(fieldRequester),
+                )
+            }
         },
         confirmButton = {
             Button(

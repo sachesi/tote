@@ -10,6 +10,7 @@ import dev.tote.files.model.ClipboardMode
 import dev.tote.files.model.ConflictChoice
 import dev.tote.files.model.ConflictPrompt
 import dev.tote.files.model.ConflictResolution
+import dev.tote.files.model.FileCategoryFilter
 import dev.tote.files.model.FileItem
 import dev.tote.files.model.FileOpException
 import dev.tote.files.model.FileOpProgress
@@ -302,6 +303,45 @@ class FileBrowserViewModelTest {
         assertEquals(StatusMessage.ERROR_READ_ONLY, vm.uiState.value.statusMessage)
     }
 
+    @Test
+    fun categoryFilterAndBuiltInViewersWork() = runTest(testDispatcher) {
+        val rootPath = "/storage/emulated/0"
+        val song1 = fakeItem("$rootPath/track1.mp3", isDir = false)
+        val song2 = fakeItem("$rootPath/track2.ogg", isDir = false)
+        val photo = fakeItem("$rootPath/pic.jpg", isDir = false)
+        val note = fakeItem("$rootPath/note.txt", isDir = false)
+        val fakeFiles = FakeFileOperationsStore(
+            directories = mapOf(rootPath to listOf(song1, song2, photo, note)),
+        )
+        val vm = createViewModel(rootPath = rootPath, fileOperations = fakeFiles)
+        vm.onPermissionChanged(true)
+        advanceUntilIdle()
+
+        vm.setCategoryFilter(FileCategoryFilter.AUDIO)
+        assertEquals(listOf("track1.mp3", "track2.ogg"), vm.uiState.value.entries.map { it.name })
+
+        vm.onItemActivated(song1)
+        assertEquals("track1.mp3", vm.uiState.value.audioSession?.currentItem?.name)
+        vm.skipAudioTrack(1)
+        assertEquals("track2.ogg", vm.uiState.value.audioSession?.currentItem?.name)
+        vm.stopAudioPlayback()
+        assertNull(vm.uiState.value.audioSession)
+
+        vm.setCategoryFilter(FileCategoryFilter.ALL)
+        vm.onItemActivated(photo)
+        assertTrue(vm.uiState.value.activeDialog is ActiveDialog.ImageViewer)
+        vm.dismissDialog()
+
+        vm.onItemActivated(note)
+        advanceUntilIdle()
+        val editor = vm.uiState.value.activeDialog as ActiveDialog.TextEditor
+        assertEquals("initial text", editor.content)
+        vm.saveTextEditor("updated text")
+        advanceUntilIdle()
+        assertEquals("updated text", fakeFiles.lastSavedText)
+        assertEquals(StatusMessage.FILE_SAVED, vm.uiState.value.statusMessage)
+    }
+
     private fun createViewModel(
         rootPath: String,
         fileOperations: FileOperationsStore,
@@ -376,6 +416,7 @@ class FileBrowserViewModelTest {
     ) : FileOperationsStore {
         var lastCopyDest: String? = null
         var lastCopyMoveFlag: Boolean = false
+        var lastSavedText: String? = null
 
         override suspend fun listDirectory(path: String): Result<List<FileItem>> =
             Result.success(directories[path].orEmpty())
@@ -462,6 +503,11 @@ class FileBrowserViewModelTest {
         override suspend fun computeFolderStats(path: String): Result<Pair<Long, Int>> = Result.success(512L to 2)
         override suspend fun computeSha256(path: String): Result<String> = Result.success("deadbeef")
         override suspend fun inspectItem(path: String): Result<FileItem> = createEmptyFile("/tmp", "item")
+        override suspend fun readTextFile(path: String, maxBytes: Long): Result<String> = Result.success("initial text")
+        override suspend fun writeTextFile(path: String, content: String): Result<Unit> {
+            lastSavedText = content
+            return Result.success(Unit)
+        }
     }
 
     private class FakeZipArchiveStore(

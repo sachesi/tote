@@ -130,4 +130,24 @@ class LocalFileOperationsRepositoryTest {
         val allowedExisting = repo.createEmptyFile(root.path, "draft.txt", allowExisting = true)
         assertTrue(allowedExisting.isSuccess)
     }
+
+    @Test
+    fun readAndWriteTextFileEnforcesSizeLimit() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val root = tempFolder.newFolder("storage_text")
+        val repo = LocalFileOperationsRepository(
+            allowedRootsProvider = { setOf(root.canonicalPath) },
+            appPrivateDirsProvider = { emptySet() },
+            ioDispatcher = dispatcher,
+        )
+
+        val note = File(root, "note.txt").apply { writeText("hello") }
+        assertEquals("hello", repo.readTextFile(note.path).getOrThrow())
+        assertTrue(repo.writeTextFile(note.path, "updated").isSuccess)
+        assertEquals("updated", note.readText())
+
+        val tooBig = repo.readTextFile(note.path, maxBytes = 3L)
+        assertTrue(tooBig.isFailure)
+        assertEquals(StatusMessage.ERROR_FILE_TOO_LARGE, (tooBig.exceptionOrNull() as FileOpException).status)
+    }
 }

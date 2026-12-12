@@ -18,6 +18,7 @@ import dev.tote.files.model.ClipboardMode
 import dev.tote.files.model.ClipboardState
 import dev.tote.files.model.ConflictChoice
 import dev.tote.files.model.ConflictPrompt
+import dev.tote.files.model.FileCategoryFilter
 import dev.tote.files.model.FileItem
 import dev.tote.files.model.FileOpException
 import dev.tote.files.model.FileProperties
@@ -30,6 +31,7 @@ import dev.tote.files.model.StorageVolumeInfo
 import dev.tote.files.model.ThemePreference
 import dev.tote.files.model.ViewMode
 import dev.tote.files.model.ZipEntryItem
+import dev.tote.files.ui.media.AudioSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -85,7 +87,12 @@ class FileBrowserViewModel(
                 _uiState.update { state ->
                     val updatedPanes = state.panes.mapIndexed { idx, pane ->
                         pane.copy(
-                            entries = applySortAndFilter(rawEntriesByPane[idx], prefs, state.pickerRequest),
+                            entries = applySortAndFilter(
+                                items = rawEntriesByPane[idx],
+                                prefs = prefs,
+                                picker = state.pickerRequest,
+                                categoryFilter = if (state.isPickerMode) FileCategoryFilter.ALL else state.categoryFilter,
+                            ),
                         )
                     }
                     state.copy(
@@ -212,7 +219,13 @@ class FileBrowserViewModel(
         }
         if (targetPane == _uiState.value.activePaneIndex) {
             _uiState.update {
-                it.copy(searchActive = false, searchQuery = "", searchResults = emptyList(), isSearching = false)
+                it.copy(
+                    searchActive = false,
+                    searchQuery = "",
+                    searchResults = emptyList(),
+                    isSearching = false,
+                    categoryFilter = FileCategoryFilter.ALL,
+                )
             }
         }
         if (targetPane == 0 && !_uiState.value.isPickerMode) {
@@ -252,7 +265,12 @@ class FileBrowserViewModel(
             result.onSuccess { items ->
                 rawEntriesByPane[paneIndex] = items
                 val latest = _uiState.value
-                val filtered = applySortAndFilter(items, latest.preferences, latest.pickerRequest)
+                val filtered = applySortAndFilter(
+                    items = items,
+                    prefs = latest.preferences,
+                    picker = latest.pickerRequest,
+                    categoryFilter = if (latest.isPickerMode) FileCategoryFilter.ALL else latest.categoryFilter,
+                )
                 updatePane(paneIndex) {
                     it.copy(entries = filtered, isLoading = false, directoryError = null)
                 }
@@ -286,12 +304,115 @@ class FileBrowserViewModel(
             handlePickerFileActivation(item, picker)
             return
         }
-        if (item.isZipArchive) {
+        if (item.isSupportedArchive) {
             openZipArchive(item.path, "", targetPane)
         } else if (item.isApk) {
             requestInstallApk(item)
+        } else if (item.isAudio) {
+            startAudioPlayback(item, targetPane)
+        } else if (item.isImage) {
+            openImageViewer(item, targetPane)
+        } else if (item.isTextEditable) {
+            openTextEditor(item)
         } else {
             _effects.tryEmit(BrowserEffect.OpenFile(item, forceChooser = false))
+        }
+    }
+
+    fun setCategoryFilter(filter: FileCategoryFilter) {
+        _uiState.update { state ->
+            val effective = if (state.isPickerMode) FileCategoryFilter.ALL else filter
+            val updatedPanes = state.panes.mapIndexed { idx, pane ->
+                pane.copy(
+                    entries = applySortAndFilter(
+                        items = rawEntriesByPane[idx],
+                        prefs = state.preferences,
+                        picker = state.pickerRequest,
+                        categoryFilter = effective,
+                    ),
+                )
+            }
+            state.copy(categoryFilter = effective, panes = updatedPanes)
+        }
+    }
+
+    private fun startAudioPlayback(item: FileItem, paneIndex: Int) {
+        val state = _uiState.value
+        val pool = if (state.searchActive && paneIndex == state.activePaneIndex) {
+            state.searchResults
+        } else {
+            state.panes[paneIndex].entries
+        }
+        val audioQueue = pool.filter { it.isAudio }.ifEmpty { listOf(item) }
+        val startIndex = audioQueue.indexOfFirst { it.path == item.path }.coerceAtLeast(0)
+        _uiState.update { it.copy(audioSession = AudioSession(queue = audioQueue, currentIndex = startIndex)) }
+    }
+
+    fun skipAudioTrack(delta: Int) {
+        _uiState.update { state ->
+            val session = state.audioSession ?: return@update state
+            val nextIdx = (session.currentIndex + delta).coerceIn(0, session.queue.lastIndex)
+            state.copy(audioSession = session.copy(currentIndex = nextIdx))
+        }
+    }
+
+    fun stopAudioPlayback() {
+        _uiState.update { it.copy(audioSession = null) }
+    }
+
+    fun onAudioPlaybackError() {
+        _uiState.update { it.copy(audioSession = null, statusMessage = StatusMessage.ERROR_AUDIO_PLAYBACK) }
+    }
+
+    private fun openImageViewer(item: FileItem, paneIndex: Int) {
+        val state = _uiState.value
+        val pool = if (state.searchActive && paneIndex == state.activePaneIndex) {
+            state.searchResults
+        } else {
+            state.panes[paneIndex].entries
+        }
+        val images = pool.filter { it.isImage }.ifEmpty { listOf(item) }
+        val index = images.indexOfFirst { it.path == item.path }.coerceAtLeast(0)
+        _uiState.update { it.copy(activeDialog = ActiveDialog.ImageViewer(images = images, initialIndex = index)) }
+    }
+
+    private fun openTextEditor(item: FileItem) {
+        viewModelScope.launch {
+            fileOperations.readTextFile(item.path).onSuccess { text ->
+                _uiState.update { it.copy(activeDialog = ActiveDialog.TextEditor(item = item, content = text)) }
+            }.onFailure { err ->
+                val status = (err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED
+                showStatus(status)
+            }
+        }
+    }
+
+    fun saveTextEditor(updatedContent: String) {
+        val dialog = _uiState.value.activeDialog as? ActiveDialog.TextEditor ?: return
+        if (dialog.isSaving) return
+        _uiState.update { it.copy(activeDialog = dialog.copy(isSaving = true)) }
+        viewModelScope.launch {
+            fileOperations.writeTextFile(dialog.item.path, updatedContent).onSuccess {
+                _uiState.update {
+                    it.copy(
+                        activeDialog = ActiveDialog.TextEditor(
+                            item = dialog.item,
+                            content = updatedContent,
+                            isSaving = false,
+                        ),
+                        statusMessage = StatusMessage.FILE_SAVED,
+                    )
+                }
+                refreshVisiblePanes()
+            }.onFailure { err ->
+                val status = (err as? FileOpException)?.status ?: StatusMessage.ERROR_OPERATION_FAILED
+                _uiState.update {
+                    it.copy(
+                        activeDialog = dialog.copy(isSaving = false),
+                        statusMessage = status,
+                    )
+                }
+            }
         }
     }
 
@@ -1047,6 +1168,7 @@ class FileBrowserViewModel(
         items: List<FileItem>,
         prefs: AppPreferences,
         picker: PickerRequest?,
+        categoryFilter: FileCategoryFilter = FileCategoryFilter.ALL,
     ): List<FileItem> {
         return FileSorter.filterAndSort(
             items = items,
@@ -1054,6 +1176,7 @@ class FileBrowserViewModel(
             showHidden = prefs.showHiddenFiles,
             mimeFilters = picker?.mimeFilters.orEmpty(),
             directoriesOnly = picker?.mode == PickerMode.OPEN_DOCUMENT_TREE,
+            categoryFilter = categoryFilter,
         )
     }
 

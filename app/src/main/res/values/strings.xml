@@ -83,6 +83,17 @@
     <string name="action_save">Save</string>
     <string name="action_create">Create</string>
     <string name="action_clear">Clear</string>
+    <string name="filter_all">All</string>
+    <string name="filter_images">Images</string>
+    <string name="filter_video">Video</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_documents">Docs</string>
+    <string name="filter_archives">Archives</string>
+    <string name="filter_apks">APKs</string>
+    <string name="audio_play">Play</string>
+    <string name="audio_pause">Pause</string>
+    <string name="audio_previous">Previous track</string>
+    <string name="audio_next">Next track</string>
 
     <!-- Picker mode -->
     <string name="picker_title_open">Select a file</string>
@@ -180,6 +191,7 @@
     <!-- Status and error messages -->
     <string name="status_folder_created">Folder created</string>
     <string name="status_file_created">File created</string>
+    <string name="status_file_saved">File saved</string>
     <string name="status_renamed">Renamed</string>
     <string name="status_deleted">Deleted</string>
     <string name="status_copied">Copy complete</string>
@@ -203,4 +215,6 @@
     <string name="error_apk_install_permission">Allow installing unknown apps for Tote, then tap Install APK again.</string>
     <string name="error_apk_install_failed">Unable to start the package installer.</string>
     <string name="error_picker_failed">Unable to complete file selection.</string>
+    <string name="error_file_too_large">File is too large for the built-in text editor.</string>
+    <string name="error_audio_playback">Unable to play this audio file.</string>
 </resources>

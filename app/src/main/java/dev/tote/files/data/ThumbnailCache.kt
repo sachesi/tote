@@ -5,10 +5,13 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.pdf.PdfRenderer
 import android.media.MediaMetadataRetriever
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.util.LruCache
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.ImageBitmap
@@ -118,6 +121,7 @@ class ThumbnailCache(
         }
 
     private fun decodeSourceThumbnail(item: FileItem): Bitmap? {
+        if (item.isPdf) return decodePdfThumbnail(item.path)
         return when (item.category) {
             FileCategory.IMAGE -> decodeImageThumbnail(item.path)
             FileCategory.VIDEO -> decodeVideoThumbnail(item.path)
@@ -125,6 +129,27 @@ class ThumbnailCache(
             else -> null
         }
     }
+
+    private fun decodePdfThumbnail(path: String): Bitmap? = runCatching {
+        val file = File(path)
+        if (!file.isFile || !file.canRead()) return@runCatching null
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+            PdfRenderer(fd).use { renderer ->
+                if (renderer.pageCount <= 0) return@runCatching null
+                renderer.openPage(0).use { page ->
+                    val pageW = page.width.coerceAtLeast(1)
+                    val pageH = page.height.coerceAtLeast(1)
+                    val scale = THUMB_TARGET_PX.toFloat() / maxOf(pageW, pageH).toFloat()
+                    val targetW = (pageW * scale).toInt().coerceIn(1, THUMB_TARGET_PX)
+                    val targetH = (pageH * scale).toInt().coerceIn(1, THUMB_TARGET_PX)
+                    val bitmap = createBitmap(targetW, targetH)
+                    bitmap.eraseColor(Color.WHITE)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap
+                }
+            }
+        }
+    }.getOrNull()
 
     private fun decodeImageThumbnail(path: String): Bitmap? = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

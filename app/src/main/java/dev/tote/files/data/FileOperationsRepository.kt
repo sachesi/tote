@@ -57,10 +57,13 @@ interface FileOperationsStore {
     suspend fun computeFolderStats(path: String): Result<Pair<Long, Int>>
     suspend fun computeSha256(path: String): Result<String>
     suspend fun inspectItem(path: String): Result<FileItem>
+    suspend fun readTextFile(path: String, maxBytes: Long = DEFAULT_MAX_TEXT_BYTES): Result<String>
+    suspend fun writeTextFile(path: String, content: String): Result<Unit>
 
     companion object {
         const val DEFAULT_SEARCH_DEPTH = 12
         const val DEFAULT_SEARCH_RESULTS = 500
+        const val DEFAULT_MAX_TEXT_BYTES = 2L * 1024L * 1024L
     }
 }
 
@@ -344,6 +347,47 @@ class LocalFileOperationsRepository(
             toFileItem(file)
         }
     }
+
+    override suspend fun readTextFile(path: String, maxBytes: Long): Result<String> =
+        withContext(ioDispatcher) {
+            runFileOp {
+                val file = requireAllowedExistingFile(path)
+                if (!file.isFile || !file.canRead()) {
+                    throw FileOpException.IoFailure("File is not readable: $path")
+                }
+                if (file.length() > maxBytes) {
+                    throw FileOpException.FileTooLarge(path)
+                }
+                file.readText(Charsets.UTF_8)
+            }
+        }
+
+    override suspend fun writeTextFile(path: String, content: String): Result<Unit> =
+        withContext(ioDispatcher) {
+            runFileOp {
+                val target = requireAllowedExistingFile(path)
+                if (!target.isFile || !target.canWrite()) {
+                    throw FileOpException.ReadOnly(path)
+                }
+                val parent = target.parentFile ?: throw FileOpException.IoFailure("Missing parent directory")
+                val temp = File(parent, ".${target.name}.${System.nanoTime()}.tote.tmp")
+                try {
+                    FileOutputStream(temp).use { stream ->
+                        stream.write(content.toByteArray(Charsets.UTF_8))
+                        stream.flush()
+                        runCatching { stream.fd.sync() }
+                    }
+                    if (!temp.renameTo(target)) {
+                        target.writeText(content, Charsets.UTF_8)
+                        temp.delete()
+                    }
+                } catch (err: Throwable) {
+                    temp.delete()
+                    if (err is CancellationException || err is FileOpException) throw err
+                    throw FileOpException.IoFailure("Failed to save ${target.name}", err)
+                }
+            }
+        }
 
     private fun resolveWritableChildTarget(parentPath: String, rawName: String): File {
         val parent = requireAllowedExistingFile(parentPath)

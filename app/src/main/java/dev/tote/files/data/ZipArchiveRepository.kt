@@ -55,42 +55,51 @@ class LocalZipArchiveRepository(
                 if (!archiveFile.isFile || !archiveFile.canRead()) {
                     throw FileOpException.CorruptZip("Archive is not readable: $zipPath")
                 }
-                val items = mutableListOf<ZipEntryItem>()
-                var totalUncompressed = 0L
-
-                ZipFile(archiveFile).use { zip ->
-                    val entries = zip.entries()
-                    while (entries.hasMoreElements()) {
-                        currentCoroutineContext().ensureActive()
-                        val entry = entries.nextElement()
-                        val safePath = ZipSecurity.validateEntryName(entry.name)
-                            ?: throw FileOpException.UnsafeZip("Rejected unsafe entry: ${entry.name}")
-
-                        val uncompressed = entry.size.coerceAtLeast(0L)
-                        val compressed = entry.compressedSize.coerceAtLeast(0L)
-                        totalUncompressed += uncompressed
-                        ZipSecurity.checkBombLimits(
-                            entryCount = items.size + 1,
-                            totalUncompressedBytes = totalUncompressed,
-                            compressedBytes = compressed,
-                            uncompressedBytes = uncompressed,
-                        )?.let { violation ->
-                            throw FileOpException.UnsafeZip("Archive limit exceeded: $violation")
-                        }
-
-                        items += ZipEntryItem(
-                            entryPath = safePath,
-                            name = safePath.substringAfterLast('/'),
-                            isDirectory = entry.isDirectory,
-                            compressedSize = compressed,
-                            uncompressedSize = uncompressed,
-                            lastModifiedEpochMs = entry.time.coerceAtLeast(0L),
-                        )
-                    }
+                when (PureArchiveSupport.detectFormat(archiveFile.name)) {
+                    ArchiveFormat.TAR -> PureArchiveSupport.listTarEntries(archiveFile, gzipped = false)
+                    ArchiveFormat.TAR_GZ -> PureArchiveSupport.listTarEntries(archiveFile, gzipped = true)
+                    ArchiveFormat.GZIP -> PureArchiveSupport.listGzipEntry(archiveFile)
+                    ArchiveFormat.ZIP -> listZipEntries(archiveFile)
                 }
-                items
             }
         }
+
+    private suspend fun listZipEntries(archiveFile: File): List<ZipEntryItem> {
+        val items = mutableListOf<ZipEntryItem>()
+        var totalUncompressed = 0L
+
+        ZipFile(archiveFile).use { zip ->
+            val entries = zip.entries()
+            while (entries.hasMoreElements()) {
+                currentCoroutineContext().ensureActive()
+                val entry = entries.nextElement()
+                val safePath = ZipSecurity.validateEntryName(entry.name)
+                    ?: throw FileOpException.UnsafeZip("Rejected unsafe entry: ${entry.name}")
+
+                val uncompressed = entry.size.coerceAtLeast(0L)
+                val compressed = entry.compressedSize.coerceAtLeast(0L)
+                totalUncompressed += uncompressed
+                ZipSecurity.checkBombLimits(
+                    entryCount = items.size + 1,
+                    totalUncompressedBytes = totalUncompressed,
+                    compressedBytes = compressed,
+                    uncompressedBytes = uncompressed,
+                )?.let { violation ->
+                    throw FileOpException.UnsafeZip("Archive limit exceeded: $violation")
+                }
+
+                items += ZipEntryItem(
+                    entryPath = safePath,
+                    name = safePath.substringAfterLast('/'),
+                    isDirectory = entry.isDirectory,
+                    compressedSize = compressed,
+                    uncompressedSize = uncompressed,
+                    lastModifiedEpochMs = entry.time.coerceAtLeast(0L),
+                )
+            }
+        }
+        return items
+    }
 
     override suspend fun extract(
         zipPath: String,
@@ -103,6 +112,41 @@ class LocalZipArchiveRepository(
             val destDir = requireAllowedFile(destinationDir)
             if (!destDir.isDirectory || !destDir.canWrite()) {
                 throw FileOpException.ReadOnly(destinationDir)
+            }
+
+            when (PureArchiveSupport.detectFormat(archiveFile.name)) {
+                ArchiveFormat.TAR -> {
+                    PureArchiveSupport.extractTarEntries(
+                        archiveFile = archiveFile,
+                        gzipped = false,
+                        entryPaths = entryPaths,
+                        destDir = destDir,
+                        ensureSafeDirectory = ::ensureSafeDirectory,
+                        onProgress = onProgress,
+                    )
+                    return@runZipOp
+                }
+                ArchiveFormat.TAR_GZ -> {
+                    PureArchiveSupport.extractTarEntries(
+                        archiveFile = archiveFile,
+                        gzipped = true,
+                        entryPaths = entryPaths,
+                        destDir = destDir,
+                        ensureSafeDirectory = ::ensureSafeDirectory,
+                        onProgress = onProgress,
+                    )
+                    return@runZipOp
+                }
+                ArchiveFormat.GZIP -> {
+                    PureArchiveSupport.extractGzipFile(
+                        archiveFile = archiveFile,
+                        destDir = destDir,
+                        ensureSafeDirectory = ::ensureSafeDirectory,
+                        onProgress = onProgress,
+                    )
+                    return@runZipOp
+                }
+                ArchiveFormat.ZIP -> Unit
             }
 
             ZipFile(archiveFile).use { zip ->

@@ -31,6 +31,7 @@ import dev.tote.files.ui.dialogs.OperationProgressDialog
 import dev.tote.files.ui.dialogs.PropertiesDialog
 import dev.tote.files.ui.dialogs.SortOptionsDialog
 import dev.tote.files.ui.dialogs.TextInputDialog
+import dev.tote.files.ui.media.AudioMiniPlayerBar
 import dev.tote.files.ui.settings.SettingsScreen
 import dev.tote.files.ui.theme.ToteColors
 import dev.tote.files.ui.theme.TouchToteTheme
@@ -40,6 +41,8 @@ import dev.tote.files.ui.touch.TouchBrowserShell
 import dev.tote.files.ui.touch.TouchFileActionSheet
 import dev.tote.files.ui.tv.TvBrowserShell
 import dev.tote.files.ui.tv.TvFileActionSheet
+import dev.tote.files.ui.viewer.ImageViewerOverlay
+import dev.tote.files.ui.viewer.TextEditorOverlay
 import kotlinx.coroutines.delay
 
 @Composable
@@ -117,10 +120,12 @@ private fun ToteAppContent(
         }
     }
 
-    val showingSettings = state.activeDialog is ActiveDialog.Settings
+    val showingFullOverlay = state.activeDialog is ActiveDialog.Settings ||
+        state.activeDialog is ActiveDialog.ImageViewer ||
+        state.activeDialog is ActiveDialog.TextEditor
 
     Box(modifier = Modifier.fillMaxSize()) {
-        RetainedOverlaySlot(visible = !showingSettings) {
+        RetainedOverlaySlot(visible = !showingFullOverlay) {
             if (formFactor.isTv) {
                 TvBrowserShell(
                     state = state,
@@ -138,8 +143,23 @@ private fun ToteAppContent(
             }
         }
 
-        if (showingSettings) {
-            Box(
+        val audioSession = state.audioSession
+        if (audioSession != null && !showingFullOverlay) {
+            AudioMiniPlayerBar(
+                session = audioSession,
+                onPrevious = { viewModel.skipAudioTrack(-1) },
+                onNext = { viewModel.skipAudioTrack(1) },
+                onClose = viewModel::stopAudioPlayback,
+                onError = viewModel::onAudioPlaybackError,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .zIndex(4f)
+                    .padding(bottom = if (formFactor.isTv) 16.dp else 80.dp),
+            )
+        }
+
+        when (val overlay = state.activeDialog) {
+            ActiveDialog.Settings -> Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(5f),
@@ -156,6 +176,24 @@ private fun ToteAppContent(
                     onClose = viewModel::dismissDialog,
                 )
             }
+            is ActiveDialog.ImageViewer -> ImageViewerOverlay(
+                images = overlay.images,
+                initialIndex = overlay.initialIndex,
+                onOpenWith = { viewModel.openExternal(it, forceChooser = true) },
+                onShare = { viewModel.shareItems(listOf(it)) },
+                onClose = viewModel::dismissDialog,
+                modifier = Modifier.zIndex(12f),
+            )
+            is ActiveDialog.TextEditor -> TextEditorOverlay(
+                item = overlay.item,
+                initialText = overlay.content,
+                isSaving = overlay.isSaving,
+                onSave = viewModel::saveTextEditor,
+                onOpenWith = { viewModel.openExternal(overlay.item, forceChooser = true) },
+                onClose = viewModel::dismissDialog,
+                modifier = Modifier.zIndex(12f),
+            )
+            else -> Unit
         }
 
         if (formFactor.isTv && statusText != null) {
@@ -267,7 +305,7 @@ private fun ToteDialogHost(
             isTv = isTv,
             viewModel = viewModel,
         )
-        ActiveDialog.Settings, null -> Unit
+        ActiveDialog.Settings, is ActiveDialog.ImageViewer, is ActiveDialog.TextEditor, null -> Unit
     }
 }
 

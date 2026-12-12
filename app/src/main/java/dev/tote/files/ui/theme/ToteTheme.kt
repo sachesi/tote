@@ -2,6 +2,7 @@ package dev.tote.files.ui.theme
 
 import android.app.Activity
 import android.os.Build
+import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme as M3MaterialTheme
@@ -26,6 +27,7 @@ import androidx.tv.material3.Typography as TvTypography
 import androidx.tv.material3.darkColorScheme as tvDarkColorScheme
 import dev.tote.files.R
 import dev.tote.files.model.FileCategory
+import dev.tote.files.model.FileCategoryFilter
 import dev.tote.files.model.QuickRootKind
 import dev.tote.files.model.StatusMessage
 import dev.tote.files.model.StorageVolumeInfo
@@ -310,10 +312,37 @@ fun formatEpochTimestamp(epochMs: Long): String {
     return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(epochMs))
 }
 
+fun formatRelativeTimestamp(epochMs: Long): String {
+    if (epochMs <= 0L) return ""
+    val now = System.currentTimeMillis()
+    val diff = (now - epochMs).coerceAtLeast(0L)
+    if (diff < DateUtils.DAY_IN_MILLIS * 7L) {
+        return DateUtils.getRelativeTimeSpanString(
+            epochMs,
+            now,
+            DateUtils.MINUTE_IN_MILLIS,
+            DateUtils.FORMAT_ABBREV_RELATIVE,
+        ).toString()
+    }
+    return DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(epochMs))
+}
+
+@Composable
+fun resolveCategoryFilterLabel(filter: FileCategoryFilter): String = when (filter) {
+    FileCategoryFilter.ALL -> stringResource(R.string.filter_all)
+    FileCategoryFilter.IMAGES -> stringResource(R.string.filter_images)
+    FileCategoryFilter.VIDEO -> stringResource(R.string.filter_video)
+    FileCategoryFilter.AUDIO -> stringResource(R.string.filter_audio)
+    FileCategoryFilter.DOCUMENTS -> stringResource(R.string.filter_documents)
+    FileCategoryFilter.ARCHIVES -> stringResource(R.string.filter_archives)
+    FileCategoryFilter.APKS -> stringResource(R.string.filter_apks)
+}
+
 @Composable
 fun resolveStatusMessage(message: StatusMessage): String = when (message) {
     StatusMessage.FOLDER_CREATED -> stringResource(R.string.status_folder_created)
     StatusMessage.FILE_CREATED -> stringResource(R.string.status_file_created)
+    StatusMessage.FILE_SAVED -> stringResource(R.string.status_file_saved)
     StatusMessage.RENAMED -> stringResource(R.string.status_renamed)
     StatusMessage.DELETED -> stringResource(R.string.status_deleted)
     StatusMessage.COPIED -> stringResource(R.string.status_copied)
@@ -337,4 +366,6 @@ fun resolveStatusMessage(message: StatusMessage): String = when (message) {
     StatusMessage.ERROR_APK_INSTALL_PERMISSION -> stringResource(R.string.error_apk_install_permission)
     StatusMessage.ERROR_APK_INSTALL_FAILED -> stringResource(R.string.error_apk_install_failed)
     StatusMessage.ERROR_PICKER_FAILED -> stringResource(R.string.error_picker_failed)
+    StatusMessage.ERROR_FILE_TOO_LARGE -> stringResource(R.string.error_file_too_large)
+    StatusMessage.ERROR_AUDIO_PLAYBACK -> stringResource(R.string.error_audio_playback)
 }

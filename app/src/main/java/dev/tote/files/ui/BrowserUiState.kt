@@ -5,6 +5,7 @@ import dev.tote.files.domain.PathSecurity
 import dev.tote.files.model.AppPreferences
 import dev.tote.files.model.ClipboardState
 import dev.tote.files.model.ConflictPrompt
+import dev.tote.files.model.FileCategoryFilter
 import dev.tote.files.model.FileItem
 import dev.tote.files.model.FileOpProgress
 import dev.tote.files.model.FileProperties
@@ -14,6 +15,7 @@ import dev.tote.files.model.QuickRootInfo
 import dev.tote.files.model.StatusMessage
 import dev.tote.files.model.StorageVolumeInfo
 import dev.tote.files.model.ZipEntryItem
+import dev.tote.files.ui.media.AudioSession
 
 sealed interface ActiveDialog {
     data object NewFolder : ActiveDialog
@@ -23,6 +25,8 @@ sealed interface ActiveDialog {
     data class Compress(val sourcePaths: List<String>, val suggestedName: String) : ActiveDialog
     data class Properties(val properties: FileProperties) : ActiveDialog
     data class ActionSheet(val item: FileItem, val paneIndex: Int = 0) : ActiveDialog
+    data class ImageViewer(val images: List<FileItem>, val initialIndex: Int) : ActiveDialog
+    data class TextEditor(val item: FileItem, val content: String, val isSaving: Boolean = false) : ActiveDialog
     data object SortSheet : ActiveDialog
     data object Settings : ActiveDialog
 }
@@ -68,6 +72,8 @@ data class BrowserUiState(
     val searchQuery: String = "",
     val searchResults: List<FileItem> = emptyList(),
     val isSearching: Boolean = false,
+    val categoryFilter: FileCategoryFilter = FileCategoryFilter.ALL,
+    val audioSession: AudioSession? = null,
     val clipboard: ClipboardState? = null,
     val preferences: AppPreferences = AppPreferences(),
     val createFileName: String = "",

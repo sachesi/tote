@@ -420,6 +420,22 @@ private fun SelectionTopBar(
         },
         title = { Text(text = pluralStringResource(R.plurals.selected_count, count, count)) },
         actions = {
+            if (count == 1 && !state.isZipMode && !state.isPickerMode) {
+                val single = viewModel.selectedFileItems().firstOrNull()
+                if (single != null) {
+                    IconButton(
+                        onClick = {
+                            viewModel.clearSelection()
+                            viewModel.openActionSheet(single)
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_more_vert),
+                            contentDescription = stringResource(R.string.action_more),
+                        )
+                    }
+                }
+            }
             IconButton(onClick = viewModel::selectAll) {
                 Icon(
                     painter = painterResource(R.drawable.ic_select_all),
@@ -1018,6 +1034,12 @@ private fun TouchSinglePaneView(
                 }
             },
         )
+        if (!state.isPickerMode && !pane.isZipMode && !state.searchActive) {
+            TouchCategoryFilterBar(
+                selectedFilter = state.categoryFilter,
+                onSelectFilter = viewModel::setCategoryFilter,
+            )
+        }
         HorizontalDivider()
 
         val activeZip = pane.activeZipPath
@@ -1185,17 +1207,16 @@ private fun TouchEntryListOrGrid(
 
     if (state.preferences.viewMode == ViewMode.GRID) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 144.dp),
+            columns = GridCells.Adaptive(minSize = 112.dp),
             contentPadding = PaddingValues(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 84.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(displayed, key = { it.path }) { item ->
                 TouchFileGridCard(
                     item = item,
                     selected = item.path in pane.selectedPaths,
-                    showOverflow = !state.isPickerMode && !pane.isSelectionMode,
                     thumbnailCache = thumbnailCache,
                     onClick = { viewModel.onItemActivated(item, paneIndex) },
                     onLongClick = {
@@ -1203,7 +1224,6 @@ private fun TouchEntryListOrGrid(
                             viewModel.toggleSelection(item.path, paneIndex)
                         }
                     },
-                    onMoreClick = { viewModel.openActionSheet(item, paneIndex) },
                 )
             }
         }

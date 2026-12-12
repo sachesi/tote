@@ -85,6 +85,17 @@
     <string name="action_save">Зберегти</string>
     <string name="action_create">Створити</string>
     <string name="action_clear">Очистити</string>
+    <string name="filter_all">Усі</string>
+    <string name="filter_images">Зображення</string>
+    <string name="filter_video">Відео</string>
+    <string name="filter_audio">Аудіо</string>
+    <string name="filter_documents">Документи</string>
+    <string name="filter_archives">Архіви</string>
+    <string name="filter_apks">APK</string>
+    <string name="audio_play">Відтворити</string>
+    <string name="audio_pause">Пауза</string>
+    <string name="audio_previous">Попередній трек</string>
+    <string name="audio_next">Наступний трек</string>
 
     <!-- Picker mode -->
     <string name="picker_title_open">Виберіть файл</string>
@@ -186,6 +197,7 @@
     <!-- Status and error messages -->
     <string name="status_folder_created">Теку створено</string>
     <string name="status_file_created">Файл створено</string>
+    <string name="status_file_saved">Файл збережено</string>
     <string name="status_renamed">Перейменовано</string>
     <string name="status_deleted">Видалено</string>
     <string name="status_copied">Копіювання завершено</string>
@@ -209,4 +221,6 @@
     <string name="error_apk_install_permission">Дозвольте встановлення з невідомих джерел для Tote, а потім знову натисніть «Встановити APK».</string>
     <string name="error_apk_install_failed">Не вдалося запустити встановлювач пакетів.</string>
     <string name="error_picker_failed">Не вдалося завершити вибір файлів.</string>
+    <string name="error_file_too_large">Файл занадто великий для вбудованого текстового редактора.</string>
+    <string name="error_audio_playback">Не вдалося відтворити цей аудіофайл.</string>
 </resources>

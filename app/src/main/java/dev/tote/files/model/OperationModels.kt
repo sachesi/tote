@@ -76,6 +76,7 @@ data class ClipboardState(
 enum class StatusMessage {
     FOLDER_CREATED,
     FILE_CREATED,
+    FILE_SAVED,
     RENAMED,
     DELETED,
     COPIED,
@@ -99,6 +100,8 @@ enum class StatusMessage {
     ERROR_APK_INSTALL_PERMISSION,
     ERROR_APK_INSTALL_FAILED,
     ERROR_PICKER_FAILED,
+    ERROR_FILE_TOO_LARGE,
+    ERROR_AUDIO_PLAYBACK,
 }
 
 sealed class FileOpException(
@@ -126,4 +129,7 @@ sealed class FileOpException(
 
     class IoFailure(reason: String, cause: Throwable? = null) :
         FileOpException(StatusMessage.ERROR_OPERATION_FAILED, reason, cause)
+
+    class FileTooLarge(path: String) :
+        FileOpException(StatusMessage.ERROR_FILE_TOO_LARGE, "File exceeds editor size limit: $path")
 }

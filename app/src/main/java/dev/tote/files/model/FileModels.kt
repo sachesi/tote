@@ -14,6 +14,16 @@ enum class FileCategory {
     OTHER,
 }
 
+enum class FileCategoryFilter {
+    ALL,
+    IMAGES,
+    VIDEO,
+    AUDIO,
+    DOCUMENTS,
+    ARCHIVES,
+    APKS,
+}
+
 @Immutable
 data class FileItem(
     val path: String,
@@ -31,17 +41,54 @@ data class FileItem(
     val extension: String,
 ) {
     val isZipArchive: Boolean
-        get() = !isDirectory && extension.equals("zip", ignoreCase = true)
+        get() = isSupportedArchive
+
+    val isSupportedArchive: Boolean
+        get() {
+            if (isDirectory) return false
+            val lower = name.lowercase()
+            return lower.endsWith(".zip") ||
+                lower.endsWith(".tar") ||
+                lower.endsWith(".tar.gz") ||
+                lower.endsWith(".tgz") ||
+                lower.endsWith(".gz")
+        }
 
     val isApk: Boolean
         get() = !isDirectory && extension.equals("apk", ignoreCase = true)
+
+    val isPdf: Boolean
+        get() = !isDirectory && extension.equals("pdf", ignoreCase = true)
+
+    val isImage: Boolean
+        get() = !isDirectory && category == FileCategory.IMAGE
+
+    val isAudio: Boolean
+        get() = !isDirectory && category == FileCategory.AUDIO
+
+    val isTextEditable: Boolean
+        get() = !isDirectory && (
+            category == FileCategory.CODE ||
+                mimeType.startsWith("text/") ||
+                extension.lowercase() in TEXT_EXTENSIONS
+            )
 
     val supportsThumbnail: Boolean
         get() = !isDirectory && (
             category == FileCategory.IMAGE ||
                 category == FileCategory.VIDEO ||
-                category == FileCategory.APK
+                category == FileCategory.APK ||
+                isPdf
             )
+
+    companion object {
+        private val TEXT_EXTENSIONS = setOf(
+            "txt", "md", "markdown", "log", "csv", "tsv", "ini", "cfg", "conf",
+            "properties", "env", "toml", "yaml", "yml", "json", "xml", "html",
+            "htm", "css", "js", "ts", "kt", "kts", "java", "py", "sh", "rs",
+            "c", "h", "cpp", "hpp", "gradle", "sql", "gitignore", "pro",
+        )
+    }
 }
 
 @Immutable

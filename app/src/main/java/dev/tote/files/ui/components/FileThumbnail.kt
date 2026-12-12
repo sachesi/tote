@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +24,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.tote.files.R
 import dev.tote.files.data.ThumbnailCache
+import dev.tote.files.model.FileCategory
 import dev.tote.files.model.FileItem
 import dev.tote.files.ui.theme.resolveCategoryIcon
 import dev.tote.files.ui.theme.resolveCategoryTint
@@ -55,6 +58,8 @@ fun FileThumbnailBox(
     modifier: Modifier = Modifier,
     iconTintOverride: Color? = null,
     cornerRadius: Dp = 10.dp,
+    playBadgeSize: Dp = 24.dp,
+    centerApkIcon: Boolean = false,
 ) {
     var bitmap by remember(item.canonicalPath, item.sizeBytes, item.lastModifiedEpochMs) {
         mutableStateOf<ImageBitmap?>(thumbnailCache.peek(item))
@@ -72,8 +77,11 @@ fun FileThumbnailBox(
     )
     val resolvedTint = iconTintOverride ?: defaultTint
     val shape = RoundedCornerShape(cornerRadius)
-    val containerColor = if (bitmap != null) {
+    val isCenteredApk = centerApkIcon && item.isApk
+    val containerColor = if (bitmap != null && !isCenteredApk) {
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    } else if (isCenteredApk) {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
     } else {
         resolvedTint.copy(alpha = 0.13f)
     }
@@ -89,9 +97,25 @@ fun FileThumbnailBox(
             Image(
                 bitmap = loaded,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                contentScale = if (isCenteredApk) ContentScale.Fit else ContentScale.Crop,
+                modifier = if (isCenteredApk) Modifier.size(iconSize) else Modifier.fillMaxSize(),
             )
+            if (item.category == FileCategory.VIDEO) {
+                Box(
+                    modifier = Modifier
+                        .size(playBadgeSize)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.9f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_play_arrow),
+                        contentDescription = null,
+                        tint = Color(0xFF101824),
+                        modifier = Modifier.size(playBadgeSize * 0.62f),
+                    )
+                }
+            }
         } else {
             Icon(
                 painter = painterResource(resolveCategoryIcon(item.category)),

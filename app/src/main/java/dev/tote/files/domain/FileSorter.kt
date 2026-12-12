@@ -1,5 +1,7 @@
 package dev.tote.files.domain
 
+import dev.tote.files.model.FileCategory
+import dev.tote.files.model.FileCategoryFilter
 import dev.tote.files.model.FileItem
 import dev.tote.files.model.SortDirection
 import dev.tote.files.model.SortField
@@ -13,10 +15,14 @@ object FileSorter {
         showHidden: Boolean,
         mimeFilters: List<String> = emptyList(),
         directoriesOnly: Boolean = false,
+        categoryFilter: FileCategoryFilter = FileCategoryFilter.ALL,
     ): List<FileItem> {
         val filtered = items.filter { item ->
             if (!showHidden && item.isHidden) return@filter false
             if (directoriesOnly && !item.isDirectory) return@filter false
+            if (categoryFilter != FileCategoryFilter.ALL && !matchesCategoryFilter(item, categoryFilter)) {
+                return@filter false
+            }
             if (!item.isDirectory && mimeFilters.isNotEmpty()) {
                 return@filter MimeClassifier.matchesMimeFilters(
                     mimeType = item.mimeType,
@@ -29,6 +35,20 @@ object FileSorter {
 
         val comparator = buildComparator(sortSpec)
         return filtered.sortedWith(comparator)
+    }
+
+    private fun matchesCategoryFilter(item: FileItem, filter: FileCategoryFilter): Boolean {
+        if (item.isDirectory) return false
+        return when (filter) {
+            FileCategoryFilter.ALL -> true
+            FileCategoryFilter.IMAGES -> item.category == FileCategory.IMAGE
+            FileCategoryFilter.VIDEO -> item.category == FileCategory.VIDEO
+            FileCategoryFilter.AUDIO -> item.category == FileCategory.AUDIO
+            FileCategoryFilter.DOCUMENTS ->
+                item.category == FileCategory.DOCUMENT || item.category == FileCategory.CODE
+            FileCategoryFilter.ARCHIVES -> item.category == FileCategory.ARCHIVE || item.isSupportedArchive
+            FileCategoryFilter.APKS -> item.isApk
+        }
     }
 
     fun naturalCompare(first: String, second: String): Int {

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,13 +50,16 @@ import dev.tote.files.data.ThumbnailCache
 import dev.tote.files.domain.ByteSizeFormatter
 import dev.tote.files.model.Bookmark
 import dev.tote.files.model.BreadcrumbSegment
+import dev.tote.files.model.FileCategory
+import dev.tote.files.model.FileCategoryFilter
 import dev.tote.files.model.FileItem
 import dev.tote.files.model.QuickRootInfo
 import dev.tote.files.model.StorageVolumeInfo
 import dev.tote.files.model.ZipEntryItem
 import dev.tote.files.ui.components.FileThumbnail
 import dev.tote.files.ui.components.FileThumbnailBox
-import dev.tote.files.ui.theme.formatEpochTimestamp
+import dev.tote.files.ui.theme.formatRelativeTimestamp
+import dev.tote.files.ui.theme.resolveCategoryFilterLabel
 import dev.tote.files.ui.theme.resolveQuickRootIcon
 import dev.tote.files.ui.theme.resolveQuickRootLabel
 import dev.tote.files.ui.theme.resolveVolumeIcon
@@ -330,6 +337,49 @@ fun TouchBreadcrumbBar(
     }
 }
 
+@Composable
+fun TouchCategoryFilterBar(
+    selectedFilter: FileCategoryFilter,
+    onSelectFilter: (FileCategoryFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val chipShape = RoundedCornerShape(10.dp)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        itemsIndexed(FileCategoryFilter.entries, key = { _, f -> f.name }) { _, filter ->
+            val selected = filter == selectedFilter
+            Box(
+                modifier = Modifier
+                    .clip(chipShape)
+                    .background(
+                        if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                        },
+                    )
+                    .clickable { onSelectFilter(filter) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = resolveCategoryFilterLabel(filter),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TouchFileListRow(
@@ -343,47 +393,53 @@ fun TouchFileListRow(
     modifier: Modifier = Modifier,
 ) {
     val bg = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
+        Color.Transparent
     }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 3.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
             .clip(ItemShape)
             .background(bg)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            FileThumbnail(item = item, thumbnailCache = thumbnailCache, size = 44.dp)
+            FileThumbnail(
+                item = item,
+                thumbnailCache = thumbnailCache,
+                size = 52.dp,
+                cornerRadius = 12.dp,
+            )
             if (selected) {
                 SelectionCheckBadge(modifier = Modifier.align(Alignment.BottomEnd))
             }
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = item.name,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val relativeDate = formatRelativeTimestamp(item.lastModifiedEpochMs)
             val subtitle = buildString {
-                if (item.isDirectory) {
-                    append(stringResource(R.string.folder_item_label))
-                } else {
+                if (!item.isDirectory) {
                     append(ByteSizeFormatter.formatBytes(item.sizeBytes))
                 }
                 if (item.isSymlink) {
-                    append(" · ")
+                    if (isNotEmpty()) append(" · ")
                     append(stringResource(R.string.symlink_label))
                 }
-                if (item.lastModifiedEpochMs > 0L) {
-                    append(" · ")
-                    append(formatEpochTimestamp(item.lastModifiedEpochMs))
+                if (relativeDate.isNotEmpty()) {
+                    if (isNotEmpty()) append(" · ")
+                    append(relativeDate)
+                } else if (item.isDirectory && isEmpty()) {
+                    append(stringResource(R.string.folder_item_label))
                 }
             }
             Text(
@@ -410,101 +466,87 @@ fun TouchFileListRow(
 fun TouchFileGridCard(
     item: FileItem,
     selected: Boolean,
-    showOverflow: Boolean,
     thumbnailCache: ThumbnailCache,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tileShape = RoundedCornerShape(14.dp)
+    val isPureMedia = item.category == FileCategory.IMAGE || item.category == FileCategory.VIDEO
     val borderColor = if (selected) {
         MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.outlineVariant
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
     }
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(ItemShape)
-            .background(
-                if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.surface
-                },
-            )
-            .border(if (selected) 1.5.dp else 1.dp, borderColor, ItemShape)
+            .aspectRatio(1f)
+            .clip(tileShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+            .border(if (selected) 2.dp else 1.dp, borderColor, tileShape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(92.dp),
-        ) {
-            FileThumbnailBox(
-                item = item,
-                thumbnailCache = thumbnailCache,
-                iconSize = 40.dp,
-                cornerRadius = 0.dp,
+        FileThumbnailBox(
+            item = item,
+            thumbnailCache = thumbnailCache,
+            iconSize = 38.dp,
+            cornerRadius = 14.dp,
+            playBadgeSize = 34.dp,
+            centerApkIcon = true,
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (!item.isDirectory) {
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(92.dp),
+                    .height(38.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Black.copy(alpha = 0.52f),
+                            1.0f to Color.Transparent,
+                        ),
+                    ),
             )
-            if (selected) {
-                SelectionCheckBadge(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp),
-                )
-            }
+            Text(
+                text = ByteSizeFormatter.formatBytes(item.sizeBytes),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = 10.dp,
-                    end = if (showOverflow) 2.dp else 10.dp,
-                    top = 8.dp,
-                    bottom = 8.dp,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+        if (!isPureMedia) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            1.0f to Color.Black.copy(alpha = 0.62f),
+                        ),
+                    )
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
             ) {
                 Text(
                     text = item.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = if (item.isDirectory) {
-                        stringResource(R.string.folder_item_label)
-                    } else {
-                        ByteSizeFormatter.formatBytes(item.sizeBytes)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (showOverflow) {
-                IconButton(
-                    onClick = onMoreClick,
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_more_vert),
-                        contentDescription = stringResource(R.string.action_more),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
+        }
+        if (selected) {
+            SelectionCheckBadge(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp),
+            )
         }
     }
 }

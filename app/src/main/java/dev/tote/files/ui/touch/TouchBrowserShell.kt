@@ -1,6 +1,7 @@
 package dev.tote.files.ui.touch
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -129,13 +130,14 @@ fun TouchBrowserShell(
                 .padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
+            Surface(
+                shape = FramedPanelShape,
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .width(if (state.isDualPaneActive) 244.dp else 272.dp)
-                    .fillMaxHeight()
-                    .clip(FramedPanelShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+                    .fillMaxHeight(),
             ) {
                 TouchNavigationSidebarContent(
                     volumes = state.volumes,
@@ -147,13 +149,14 @@ fun TouchBrowserShell(
                     onOpenSettings = openSettingsAndClose,
                 )
             }
-            Box(
+            Surface(
+                shape = FramedPanelShape,
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
-                    .clip(FramedPanelShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+                    .fillMaxHeight(),
             ) {
                 TouchMainScaffold(
                     state = state,
@@ -185,15 +188,16 @@ fun TouchBrowserShell(
                             .widthIn(max = 312.dp)
                             .fillMaxWidth(0.82f),
                     ) {
-                        Box(
+                        Surface(
+                            shape = FramedPanelShape,
+                            color = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .statusBarsPadding()
                                 .navigationBarsPadding()
-                                .padding(10.dp)
-                                .clip(FramedPanelShape)
-                                .background(MaterialTheme.colorScheme.surface)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+                                .padding(10.dp),
                         ) {
                             TouchNavigationSidebarContent(
                                 volumes = state.volumes,
@@ -236,12 +240,12 @@ fun TouchBrowserShell(
                         .navigationBarsPadding()
                         .padding(10.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(FramedPanelShape)
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FramedPanelShape),
+                    Surface(
+                        shape = FramedPanelShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         TouchMainScaffold(
                             state = state,
@@ -285,6 +289,11 @@ private fun TouchMainScaffold(
 ) {
     Scaffold(
         containerColor = if (useFramedLayout) Color.Transparent else MaterialTheme.colorScheme.background,
+        contentColor = if (useFramedLayout) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onBackground
+        },
         contentWindowInsets = if (useFramedLayout) WindowInsets(0) else TopAppBarDefaults.windowInsets,
         snackbarHost = snackbarHost,
         topBar = {

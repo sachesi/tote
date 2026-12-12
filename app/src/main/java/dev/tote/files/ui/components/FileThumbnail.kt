@@ -37,6 +37,25 @@ fun FileThumbnail(
     iconTintOverride: Color? = null,
     cornerRadius: Dp = 10.dp,
 ) {
+    FileThumbnailBox(
+        item = item,
+        thumbnailCache = thumbnailCache,
+        iconSize = (size * 0.56f).coerceIn(18.dp, 40.dp),
+        iconTintOverride = iconTintOverride,
+        cornerRadius = cornerRadius,
+        modifier = modifier.size(size),
+    )
+}
+
+@Composable
+fun FileThumbnailBox(
+    item: FileItem,
+    thumbnailCache: ThumbnailCache,
+    iconSize: Dp,
+    modifier: Modifier = Modifier,
+    iconTintOverride: Color? = null,
+    cornerRadius: Dp = 10.dp,
+) {
     var bitmap by remember(item.canonicalPath, item.sizeBytes, item.lastModifiedEpochMs) {
         mutableStateOf<ImageBitmap?>(thumbnailCache.peek(item))
     }
@@ -47,12 +66,22 @@ fun FileThumbnail(
         }
     }
 
+    val defaultTint = resolveCategoryTint(
+        category = item.category,
+        fallback = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val resolvedTint = iconTintOverride ?: defaultTint
     val shape = RoundedCornerShape(cornerRadius)
+    val containerColor = if (bitmap != null) {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    } else {
+        resolvedTint.copy(alpha = 0.13f)
+    }
+
     Box(
         modifier = modifier
-            .size(size)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
+            .background(containerColor),
         contentAlignment = Alignment.Center,
     ) {
         val loaded = bitmap
@@ -64,15 +93,11 @@ fun FileThumbnail(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            val defaultTint = resolveCategoryTint(
-                category = item.category,
-                fallback = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Icon(
                 painter = painterResource(resolveCategoryIcon(item.category)),
                 contentDescription = null,
-                tint = iconTintOverride ?: defaultTint,
-                modifier = Modifier.size((size * 0.56f).coerceIn(18.dp, 40.dp)),
+                tint = resolvedTint,
+                modifier = Modifier.size(iconSize),
             )
         }
     }
